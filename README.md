@@ -50,6 +50,7 @@ smog-budget/
 │   ├── components/
 │   │   ├── Onboarding.tsx          # 5-step household setup + quick-save when returning to edit
 │   │   ├── Dashboard.tsx           # Live US AQI, PM2.5, inline Change City, Member Risk Split, budget
+│   │   ├── AqiGuideCard.tsx        # Collapsible beginner guide to AQI, PM2.5, budget & emoji signs
 │   │   ├── CityPicker.tsx          # Reusable accessible city search, clear button & 1-tap presets
 │   │   ├── HourlyForecastChart.tsx # Pure accessible 24-hour SVG bar chart of US AQI
 │   │   ├── AirClarityVisual.tsx    # Pure SVG atmospheric haze comparison (outdoor vs protected)
@@ -144,7 +145,7 @@ All assumptions are surfaced with human-readable labels (English and Hindi) insi
 
 ### Automated Tests & Coverage
 All tests run with `npm run test:coverage`:
-- **Test Suites:** 11 passed (60 tests total) covering:
+- **Test Suites:** 11 passed (61 tests total) covering:
   - Impact math & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, Member Risk Split, CO₂ daily/weekly savings, optional HEPA scenario, `WhatIfChoices`, budget tiers)
   - Zod schema validation for valid and malformed Gemini outputs, API payloads, and `localStorage` profiles
   - Mocked `fetch` tests for Open-Meteo AQI/Geocoding, 24h hourly forecast windows, and `/api/plan` + `/api/chat` caching & error handling
@@ -152,7 +153,7 @@ All tests run with `npm run test:coverage`:
   - Express server integration tests via `supertest` (400 validation, 1-retry + EN/HI/TA fallback, no-houseplants & empty-precautions rules, delimiter sanitization, 429 rate limiting)
   - React Testing Library component flows (`Onboarding` + quick cities + Tamil, `Dashboard` states + 24h SVG chart + `AirClarityVisual` + `CityMapCard` + Member Risk Split, `PlanView`, `ImpactView` + interactive What-If toggles, `CommunityCard` + PNG export button, `Chat`)
   - `jest-axe` WCAG 2.1 AA accessibility checks
-- **Measured V8 Coverage:** `95.17%` statements / lines, `79.14%` branches, `86.73%` functions (`src/lib/` at `97.38%`, `src/components/` at `94.36%`, `src/hooks/` at `83.33%`).
+- **Measured V8 Coverage:** `95.37%` statements / lines, `79.33%` branches, `87%` functions (`src/lib/` at `97.54%`, `src/components/` at `94.53%`, `src/hooks/` at `83.33%`).
 - **Lint & Build:** `npm run lint` (0 errors, 0 warnings) and `npm run build` (`tsc --noEmit`, `tsc -p tsconfig.server.json --noEmit`, `vite build`) pass cleanly.
 
 ### `npm audit` Summary

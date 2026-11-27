@@ -126,6 +126,48 @@ const translations = {
       clarityProtectedLabel: 'With N95 / Purifier',
     },
 
+    guide: {
+      title: 'What do AQI, PM2.5 & these signs mean?',
+      subtitle: 'Quick beginner guide to every number and icon on your screen.',
+      show: 'Show Guide',
+      hide: 'Hide Guide',
+      metricsHeading: 'Key Numbers & Units',
+      metrics: [
+        {
+          term: 'US AQI (0–500)',
+          meaning:
+            'Overall outdoor air pollution score. Lower is cleaner; higher means more health risk.',
+        },
+        {
+          term: 'PM2.5 (µg/m³)',
+          meaning:
+            'Tiny smoke & dust particles (<2.5 µm) that travel deep into lungs and blood. WHO 24h guideline is 15 µg/m³.',
+        },
+        {
+          term: 'Daily Budget (µg·h/m³)',
+          meaning:
+            'Your household’s 24-hour safe PM2.5 allowance (360 for adults; lower if children or elderly live at home).',
+        },
+        {
+          term: 'CO₂ Saved (g / kg)',
+          meaning:
+            'Tailpipe carbon emissions avoided by shifting to cleaner commutes like metro, bus, cycling, or walking.',
+        },
+      ],
+      signsHeading: 'What Each AQI Sign & Color Means',
+      signs: {
+        Good: 'Clean air — safe for everyone outdoors.',
+        Moderate: 'Acceptable air; unusually sensitive people should pay attention.',
+        'Unhealthy for Sensitive Groups':
+          'Children, elderly, and people with asthma or heart issues should cut outdoor effort or wear a mask.',
+        Unhealthy:
+          'Health effects can affect anyone; wear a fitted N95 outdoors and move exercise inside.',
+        'Very Unhealthy':
+          'Heavy smog alert — avoid outdoor activity and keep doors and windows sealed.',
+        Hazardous: 'Emergency pollution level — stay indoors with clean or filtered air.',
+      },
+    },
+
     plan: {
       title: 'Your Personalized Plan',
       morning: 'Morning Routine',
@@ -376,6 +418,48 @@ const translations = {
       clarityProtectedLabel: 'N95 / प्यूरिफायर के साथ',
     },
 
+    guide: {
+      title: 'AQI, PM2.5 और इन संकेतों का क्या अर्थ है?',
+      subtitle: 'स्क्रीन पर दिखने वाले हर नंबर और आइकन की सरल मार्गदर्शिका।',
+      show: 'गाइड दिखाएं',
+      hide: 'गाइड छिपाएं',
+      metricsHeading: 'मुख्य नंबर और इकाइयाँ',
+      metrics: [
+        {
+          term: 'US AQI (0–500)',
+          meaning:
+            'बाहरी हवा में प्रदूषण का कुल स्कोर। जितना कम, हवा उतनी साफ; जितना अधिक, स्वास्थ्य जोखिम उतना ज़्यादा।',
+        },
+        {
+          term: 'PM2.5 (µg/m³)',
+          meaning:
+            'बेहद महीन धुएं और धूल के कण (<2.5 µm) जो फेफड़ों व खून में पहुँच सकते हैं। WHO 24-घंटे की सीमा 15 µg/m³ है।',
+        },
+        {
+          term: 'दैनिक बजट (µg·h/m³)',
+          meaning:
+            '24 घंटे में सुरक्षित PM2.5 की कुल सीमा (वयस्कों के लिए 360; बच्चों या बुज़ुर्गों होने पर कम)।',
+        },
+        {
+          term: 'CO₂ बचत (ग्रा / किग्रा)',
+          meaning:
+            'मेट्रो, बस, साइकिल या पैदल जैसे साफ सफ़र से बचाया गया वाहन कार्बन उत्सर्जन।',
+        },
+      ],
+      signsHeading: 'प्रत्येक AQI संकेत और रंग का अर्थ',
+      signs: {
+        Good: 'साफ हवा — सभी के बाहर जाने के लिए सुरक्षित।',
+        Moderate: 'ठीक-ठाक हवा; अधिक संवेदनशील लोगों को सावधानी रखनी चाहिए।',
+        'Unhealthy for Sensitive Groups':
+          'बच्चों, बुज़ुर्गों और अस्थमा/हृदय रोगियों को बाहर कम समय बिताना चाहिए या मास्क पहनना चाहिए।',
+        Unhealthy:
+          'हर किसी पर असर हो सकता है; बाहर N95 मास्क पहनें और व्यायाम घर के अंदर करें।',
+        'Very Unhealthy':
+          'गंभीर स्मॉग चेतावनी — बाहर न निकलें और खिड़की-दरवाज़े बंद रखें।',
+        Hazardous: 'आपातकालीन प्रदूषण स्तर — साफ या फ़िल्टर की गई हवा के साथ घर के अंदर रहें।',
+      },
+    },
+
     plan: {
       title: 'आपकी व्यक्तिगत योजना',
       morning: 'सुबह की दिनचर्या',
@@ -624,6 +708,48 @@ const translations = {
       claritySubtitle: 'தோராய புகை அளவு: வெளிப்புறக் காற்று மற்றும் N95 / ப்யூரிஃபையர் பாதுகாப்பு.',
       clarityOutdoorLabel: 'வெளிப்புறக் காற்று',
       clarityProtectedLabel: 'N95 / ப்யூரிஃபையருடன்',
+    },
+
+    guide: {
+      title: 'AQI, PM2.5 மற்றும் இந்த குறியீடுகள் என்றால் என்ன?',
+      subtitle: 'திரையில் உள்ள எண்கள் மற்றும் சின்னங்களுக்கான எளிய விளக்கம்.',
+      show: 'விளக்கம் காட்டு',
+      hide: 'விளக்கம் மறை',
+      metricsHeading: 'முக்கிய எண்கள் & அலகுகள்',
+      metrics: [
+        {
+          term: 'US AQI (0–500)',
+          meaning:
+            'வெளிப்புறக் காற்று மாசின் ஒட்டுமொத்த மதிப்பெண். குறைந்தால் சுத்தமான காற்று; உயர்ந்தால் ஆபத்து அதிகம்.',
+        },
+        {
+          term: 'PM2.5 (µg/m³)',
+          meaning:
+            'நுரையீரல் மற்றும் இரத்தத்தில் ஊடுருவும் மிக நுண்ணிய தூசு/புகை துகள்கள் (<2.5 µm). WHO 24-மணி வரம்பு 15 µg/m³.',
+        },
+        {
+          term: 'தினசரி பட்ஜெட் (µg·h/m³)',
+          meaning:
+            '24 மணி நேரத்தில் பாதுகாப்பான PM2.5 அளவு (பெரியவர்களுக்கு 360; குழந்தைகள்/முதியவர்களுக்கு குறைவு).',
+        },
+        {
+          term: 'CO₂ சேமிப்பு (கி / கிலோ)',
+          meaning:
+            'மெட்ரோ, பேருந்து, சைக்கிள் அல்லது நடை போன்ற தூய பயணத்தால் தவிர்க்கப்பட்ட கார்பன் உமிழ்வு.',
+        },
+      ],
+      signsHeading: 'ஒவ்வொரு AQI குறியீடு மற்றும் நிறத்தின் பொருள்',
+      signs: {
+        Good: 'சுத்தமான காற்று — அனைவரும் வெளியே செல்ல பாதுகாப்பானது.',
+        Moderate: 'ஏற்கத்தக்க காற்று; அதிக உணர்திறன் கொண்டவர்கள் கவனமாக இருக்க வேண்டும்.',
+        'Unhealthy for Sensitive Groups':
+          'குழந்தைகள், முதியவர்கள் மற்றும் ஆஸ்துமா உள்ளவர்கள் வெளிப்புற நேரத்தைக் குறைக்கவும் அல்லது மாஸ்க் அணியவும்.',
+        Unhealthy:
+          'அனைவரையும் பாதிக்கலாம்; வெளியே N95 மாஸ்க் அணிந்து உடற்பயிற்சியை உள்ளே செய்யவும்.',
+        'Very Unhealthy':
+          'கடுமையான புகைப்பனி எச்சரிக்கை — வெளியே செல்ல வேண்டாம்; ஜன்னல்களை மூடி வைக்கவும்.',
+        Hazardous: 'அவசர மாசு நிலை — சுத்தமான/வடிகட்டிய காற்றுடன் வீட்டிற்குள் இருக்கவும்.',
+      },
     },
 
     plan: {

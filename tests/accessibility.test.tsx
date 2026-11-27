@@ -7,7 +7,9 @@ import App from '../src/App';
 import Onboarding from '../src/components/Onboarding';
 import ImpactView from '../src/components/ImpactView';
 import AirClarityVisual from '../src/components/AirClarityVisual';
+import AqiGuideCard from '../src/components/AqiGuideCard';
 import CityMapCard from '../src/components/CityMapCard';
+import { getTranslations } from '../src/lib/i18n';
 import { calculateImpactComparison } from '../src/lib/impact';
 
 expect.extend(toHaveNoViolations);
@@ -93,6 +95,7 @@ describe('Accessibility (WCAG 2.1 AA via jest-axe)', () => {
           hideLabel="Hide Map"
           externalLabel="Open in OpenStreetMap"
         />
+        <AqiGuideCard guide={getTranslations('en').guide} />
       </div>,
     );
     const results = await axe(container, { iframes: false });

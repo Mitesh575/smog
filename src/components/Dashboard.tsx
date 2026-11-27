@@ -13,6 +13,7 @@ import {
   getBudgetStatusKey,
 } from '../lib/impact';
 import AirClarityVisual from './AirClarityVisual';
+import AqiGuideCard from './AqiGuideCard';
 import CityMapCard from './CityMapCard';
 import CityPicker from './CityPicker';
 import HourlyForecastChart from './HourlyForecastChart';
@@ -277,6 +278,8 @@ const Dashboard = React.memo(function Dashboard() {
           )}
         </div>
       </section>
+
+      <AqiGuideCard guide={t.guide} />
 
       {state.profile && (
         <CityMapCard

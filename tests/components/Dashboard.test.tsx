@@ -191,4 +191,27 @@ describe('Dashboard states', () => {
       }),
     );
   });
+
+  it('expands and collapses the beginner AQI, PM2.5, and signs guide', async () => {
+    useAqiMock.mockReturnValue({
+      aqiData: mockAqiData,
+      isLoading: false,
+      error: null,
+      refresh: vi.fn(),
+    });
+
+    const user = userEvent.setup();
+    render(<Dashboard />);
+
+    expect(screen.getByText(/What do AQI, PM2\.5 & these signs mean\?/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Key Numbers & Units/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Show Guide/i }));
+    expect(screen.getByText(/Key Numbers & Units/i)).toBeInTheDocument();
+    expect(screen.getByText(/What Each AQI Sign & Color Means/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ultra-fine|Tiny smoke/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Hide Guide/i }));
+    expect(screen.queryByText(/Key Numbers & Units/i)).not.toBeInTheDocument();
+  });
 });
