@@ -1,0 +1,250 @@
+import React, { useMemo } from 'react';
+import { useAppContext } from '../context/AppContext';
+import { useAqi } from '../hooks/useAqi';
+import { usePlan } from '../hooks/usePlan';
+import { AQI_BREAKPOINTS, AQI_SCALE_NOTE } from '../lib/config';
+import { getTranslations } from '../lib/i18n';
+import {
+  calculateDailyBudget,
+  calculateImpactComparison,
+  getBudgetStatusKey,
+} from '../lib/impact';
+
+function getLocalizedBudgetStatus(
+  percentage: number,
+  t: ReturnType<typeof getTranslations>,
+): string {
+  const key = getBudgetStatusKey(percentage);
+  switch (key) {
+    case 'safe':
+      return t.dashboard.statusSafe;
+    case 'moderate':
+      return t.dashboard.statusModerate;
+    case 'nearLimit':
+      return t.dashboard.statusNearLimit;
+    case 'over':
+      return t.dashboard.statusOver;
+  }
+}
+
+function getProgressBarColor(percentage: number): string {
+  if (percentage > 100) return '#b91c1c';
+  if (percentage > 80) return '#b45309';
+  return '#15803d';
+}
+
+/**
+ * Live AQI, PM2.5, US EPA AQI scale legend, and household daily budget dashboard.
+ */
+const Dashboard = React.memo(function Dashboard() {
+  const { state } = useAppContext();
+  const { aqiData, isLoading, error, refresh } = useAqi();
+  const { generatePlan, isGenerating } = usePlan();
+
+  const t = useMemo(() => getTranslations(state.preferredLanguage), [state.preferredLanguage]);
+
+  const budget = useMemo(() => {
+    if (!state.profile) return 0;
+    return calculateDailyBudget(state.profile.children, state.profile.elderly);
+  }, [state.profile]);
+
+  const budgetUsed = useMemo(() => {
+    if (!state.profile || !aqiData) return 0;
+    const impact = calculateImpactComparison(
+      aqiData.pm25,
+      state.profile.children,
+      state.profile.elderly,
+      state.profile.commuteMode,
+      state.profile.commuteDistanceKm,
+      state.profile.hasPurifier,
+      state.profile.cookingFuel,
+    );
+    return impact.budgetUsedWithout;
+  }, [state.profile, aqiData]);
+
+  const budgetStatusText = useMemo(
+    () => getLocalizedBudgetStatus(budgetUsed, t),
+    [budgetUsed, t],
+  );
+
+  if (error && !aqiData) {
+    return (
+      <div className="card text-center" role="alert">
+        <p className="text-red-700 font-medium mb-4">{error}</p>
+        <button type="button" className="btn-primary" onClick={refresh}>
+          {t.common.retry}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <section aria-label={t.dashboard.title}>
+        <div className="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">{t.dashboard.title}</h2>
+            {state.profile && (
+              <p className="text-sm text-gray-700">
+                {t.dashboard.location}: {state.profile.city}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            className="btn-secondary !px-3 !py-2 text-sm"
+            onClick={refresh}
+            disabled={isLoading}
+          >
+            {t.dashboard.refresh}
+          </button>
+        </div>
+
+        <div className="card relative overflow-hidden" role="region" aria-label={t.dashboard.aqi}>
+          {isLoading && !aqiData && (
+            <div className="text-center py-8" aria-live="polite">
+              <div
+                className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-700 mx-auto"
+                aria-hidden="true"
+              />
+              <p className="mt-3 text-gray-700">{t.dashboard.refreshing}</p>
+            </div>
+          )}
+
+          {aqiData && (
+            <>
+              <div
+                className="absolute top-0 left-0 w-2 h-full"
+                style={{ backgroundColor: aqiData.category.color }}
+                aria-hidden="true"
+              />
+              <div className="pl-3">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-3xl" aria-hidden="true">
+                        {aqiData.category.icon}
+                      </span>
+                      <span className="text-4xl font-bold text-gray-900">{aqiData.usAqi}</span>
+                      <span className="text-xs font-semibold uppercase text-gray-700">
+                        {t.dashboard.aqi}
+                      </span>
+                    </div>
+                    <span
+                      className="inline-block px-3 py-1 rounded-full text-sm font-semibold"
+                      style={{
+                        backgroundColor: aqiData.category.color,
+                        color: aqiData.category.textColor,
+                      }}
+                    >
+                      {aqiData.category.label}
+                    </span>
+                  </div>
+
+                  <div className="text-right">
+                    <p className="text-sm font-medium text-gray-700">{t.dashboard.pm25}</p>
+                    <p className="text-2xl font-bold text-gray-900">{aqiData.pm25}</p>
+                    <p className="text-xs text-gray-700">{t.dashboard.ugm3}</p>
+                  </div>
+                </div>
+
+                <p className="text-xs text-gray-700 mt-3">{AQI_SCALE_NOTE}</p>
+                {isLoading && (
+                  <p className="text-xs text-blue-700 mt-1" aria-live="polite">
+                    {t.dashboard.refreshing}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+
+      {aqiData && (
+        <section aria-label={t.dashboard.budget}>
+          <div className="card">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">{t.dashboard.budget}</h3>
+            <div className="flex items-baseline justify-between mb-2">
+              <span className="text-3xl font-bold text-gray-900">{Math.round(budget)}</span>
+              <span className="text-sm font-medium text-gray-700">{t.dashboard.budgetUnit}</span>
+            </div>
+            <div
+              className="w-full bg-gray-200 rounded-full h-4 mb-2"
+              role="progressbar"
+              aria-valuenow={budgetUsed}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={t.dashboard.budgetUsed}
+            >
+              <div
+                className="h-4 rounded-full transition-all"
+                style={{
+                  width: `${Math.min(budgetUsed, 100)}%`,
+                  backgroundColor: getProgressBarColor(budgetUsed),
+                }}
+              />
+            </div>
+            <p className="text-sm font-medium text-gray-800">
+              {budgetUsed}% {t.dashboard.budgetUsed} — {budgetStatusText}
+            </p>
+            <p className="text-xs text-gray-700 mt-2">{t.dashboard.budgetFormula}</p>
+          </div>
+        </section>
+      )}
+
+      {aqiData && (
+        <button
+          type="button"
+          className="btn-primary w-full text-base py-4"
+          onClick={generatePlan}
+          disabled={isGenerating}
+        >
+          {isGenerating ? (
+            <span className="flex items-center gap-2" aria-live="polite">
+              <span
+                className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"
+                aria-hidden="true"
+              />
+              {t.plan.generating}
+            </span>
+          ) : (
+            t.dashboard.viewPlan
+          )}
+        </button>
+      )}
+
+      {state.error && (
+        <div className="card bg-red-50 border-red-300" role="alert">
+          <p className="text-red-800 text-sm font-medium">{state.error}</p>
+        </div>
+      )}
+
+      <section className="card" aria-label={t.dashboard.scaleReferenceTitle}>
+        <h3 className="text-sm font-bold text-gray-900 mb-2">{t.dashboard.scaleReferenceTitle}</h3>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+          {AQI_BREAKPOINTS.map((bp) => (
+            <li key={bp.label} className="flex items-center gap-2 text-gray-800">
+              <span
+                className="inline-flex items-center justify-center w-6 h-6 rounded text-xs font-bold shrink-0"
+                style={{ backgroundColor: bp.color, color: bp.textColor }}
+                aria-hidden="true"
+              >
+                {bp.icon}
+              </span>
+              <span>
+                <strong>
+                  {bp.min}–{bp.max}:
+                </strong>{' '}
+                {bp.label}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p className="text-xs text-gray-700 text-center">{t.common.approximation}</p>
+    </div>
+  );
+});
+
+export default Dashboard;

@@ -1,0 +1,87 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAppContext } from '../context/AppContext';
+import { fetchPlan } from '../lib/gemini';
+import { calculateImpactComparison } from '../lib/impact';
+
+/**
+ * Hook to compute exposure impact in code and request the personalized Gemini plan.
+ * Cancels stale requests on unmount or re-trigger via AbortController.
+ */
+export function usePlan() {
+  const { state, dispatch, navigate } = useAppContext();
+  const [isGenerating, setIsGenerating] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (abortRef.current) {
+        abortRef.current.abort();
+      }
+    };
+  }, []);
+
+  const generatePlan = useCallback(async () => {
+    if (!state.profile || !state.aqiData) return;
+
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
+    abortRef.current = new AbortController();
+
+    setIsGenerating(true);
+    dispatch({ type: 'SET_ERROR', error: null });
+
+    // Compute exact impact numbers in code first
+    const computedImpact = calculateImpactComparison(
+      state.aqiData.pm25,
+      state.profile.children,
+      state.profile.elderly,
+      state.profile.commuteMode,
+      state.profile.commuteDistanceKm,
+      state.profile.hasPurifier,
+      state.profile.cookingFuel,
+    );
+    dispatch({ type: 'SET_IMPACT', impact: computedImpact });
+
+    try {
+      const plan = await fetchPlan(
+        {
+          city: state.profile.city,
+          aqi: state.aqiData.usAqi,
+          pm25: state.aqiData.pm25,
+          adults: state.profile.adults,
+          children: state.profile.children,
+          elderly: state.profile.elderly,
+          commuteMode: state.profile.commuteMode,
+          commuteDistanceKm: state.profile.commuteDistanceKm,
+          hasPurifier: state.profile.hasPurifier,
+          cookingFuel: state.profile.cookingFuel,
+          language: state.profile.language,
+          computedSummary: {
+            budgetTotal: computedImpact.budgetTotal,
+            withoutExposure: computedImpact.withoutPlan.totalExposure,
+            withExposure: computedImpact.withPlan.totalExposure,
+            exposureSaved: computedImpact.totalSaved,
+            co2Saved: computedImpact.co2Saved,
+          },
+        },
+        abortRef.current.signal,
+      );
+      dispatch({ type: 'SET_PLAN', plan });
+      navigate('plan');
+    } catch (err) {
+      if (err instanceof Error && err.name !== 'AbortError') {
+        dispatch({ type: 'SET_ERROR', error: 'Could not generate plan. Please try again.' });
+      }
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [state.profile, state.aqiData, dispatch, navigate]);
+
+  return {
+    plan: state.plan,
+    impact: state.impact,
+    isGenerating,
+    generatePlan,
+  };
+}

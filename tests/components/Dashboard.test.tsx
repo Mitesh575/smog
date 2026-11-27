@@ -1,0 +1,117 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+const mockProfile = {
+  city: 'Delhi, India',
+  latitude: 28.6,
+  longitude: 77.2,
+  adults: 2,
+  children: 1,
+  elderly: 0,
+  commuteMode: 'car' as const,
+  commuteDistanceKm: 10,
+  hasPurifier: false,
+  cookingFuel: 'lpg' as const,
+  language: 'en' as const,
+};
+
+const mockAqiData = {
+  usAqi: 180,
+  pm25: 95,
+  timestamp: '2026-11-27T10:00',
+  category: {
+    label: 'Unhealthy' as const,
+    color: '#ff0000',
+    textColor: '#ffffff',
+    textOnWhite: '#b91c1c',
+    icon: '😨',
+  },
+};
+
+const useAqiMock = vi.fn();
+const generatePlanMock = vi.fn();
+
+vi.mock('../../src/hooks/useAqi', () => ({
+  useAqi: () => useAqiMock(),
+}));
+
+vi.mock('../../src/hooks/usePlan', () => ({
+  usePlan: () => ({
+    plan: null,
+    impact: null,
+    isGenerating: false,
+    generatePlan: generatePlanMock,
+  }),
+}));
+
+vi.mock('../../src/context/AppContext', () => ({
+  useAppContext: () => ({
+    state: {
+      profile: mockProfile,
+      aqiData: mockAqiData,
+      error: null,
+      preferredLanguage: 'en',
+    },
+    dispatch: vi.fn(),
+    navigate: vi.fn(),
+    setLanguage: vi.fn(),
+  }),
+}));
+
+import Dashboard from '../../src/components/Dashboard';
+
+describe('Dashboard states', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('displays live AQI, PM2.5, scale labels, and daily budget', () => {
+    useAqiMock.mockReturnValue({
+      aqiData: mockAqiData,
+      isLoading: false,
+      error: null,
+      refresh: vi.fn(),
+    });
+
+    render(<Dashboard />);
+
+    expect(screen.getByText('180')).toBeInTheDocument();
+    expect(screen.getByText('95')).toBeInTheDocument();
+    expect(screen.getAllByText('Unhealthy').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Delhi, India/)).toBeInTheDocument();
+    expect(screen.getByText(/Scale used: US EPA AQI/i)).toBeInTheDocument();
+    expect(screen.getByText(/Hazardous/i)).toBeInTheDocument();
+    expect(screen.getByText('252')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Build My Daily Plan/i })).toBeInTheDocument();
+  });
+
+  it('renders loading state before AQI arrives', () => {
+    useAqiMock.mockReturnValue({
+      aqiData: null,
+      isLoading: true,
+      error: null,
+      refresh: vi.fn(),
+    });
+
+    render(<Dashboard />);
+    expect(screen.getByText(/Refreshing AQI data/i)).toBeInTheDocument();
+  });
+
+  it('renders error alert with retry button when AQI fetch fails', async () => {
+    const refreshMock = vi.fn();
+    useAqiMock.mockReturnValue({
+      aqiData: null,
+      isLoading: false,
+      error: 'Could not load air quality data.',
+      refresh: refreshMock,
+    });
+
+    const user = userEvent.setup();
+    render(<Dashboard />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/Could not load air quality data/i);
+    await user.click(screen.getByRole('button', { name: /Try Again/i }));
+    expect(refreshMock).toHaveBeenCalledTimes(1);
+  });
+});
