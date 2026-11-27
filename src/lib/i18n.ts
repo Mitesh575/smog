@@ -32,6 +32,8 @@ const translations = {
       of: 'of',
       searchingCities: 'Searching cities...',
       noCitiesFound: 'No matching cities found. Try another spelling.',
+      clearCity: 'Clear city',
+      saveAndView: 'Save & View Dashboard',
     },
 
     commute: {
@@ -102,6 +104,8 @@ const translations = {
       refreshing: 'Refreshing AQI data...',
       lastUpdated: 'Reading time',
       location: 'Location',
+      changeCity: 'Change city',
+      cancelChangeCity: 'Cancel',
       statusSafe: 'Well within safe limits',
       statusModerate: 'Moderate — room for improvement',
       statusNearLimit: 'Near your daily limit — take precautions',
@@ -278,6 +282,8 @@ const translations = {
       of: 'का',
       searchingCities: 'शहर खोजे जा रहे हैं...',
       noCitiesFound: 'कोई शहर नहीं मिला। दूसरी वर्तनी आज़माएं।',
+      clearCity: 'शहर हटाएं',
+      saveAndView: 'सहेजें और डैशबोर्ड देखें',
     },
 
     commute: {
@@ -348,6 +354,8 @@ const translations = {
       refreshing: 'AQI डेटा लोड हो रहा है...',
       lastUpdated: 'रीडिंग समय',
       location: 'स्थान',
+      changeCity: 'शहर बदलें',
+      cancelChangeCity: 'रद्द करें',
       statusSafe: 'सुरक्षित सीमा के भीतर',
       statusModerate: 'मध्यम — सुधार की गुंजाइश',
       statusNearLimit: 'दैनिक सीमा के करीब — सावधानी बरतें',
@@ -524,6 +532,8 @@ const translations = {
       of: 'இல்',
       searchingCities: 'நகரங்கள் தேடப்படுகின்றன...',
       noCitiesFound: 'நகரம் கிடைக்கவில்லை. வேறு எழுத்துக்கூட்டலை முயற்சிக்கவும்.',
+      clearCity: 'நகரத்தை அழி',
+      saveAndView: 'சேமித்து டாஷ்போர்டுக்குச் செல்',
     },
 
     commute: {
@@ -594,6 +604,8 @@ const translations = {
       refreshing: 'AQI தரவு ஏற்றப்படுகிறது...',
       lastUpdated: 'அளவீடு நேரம்',
       location: 'இடம்',
+      changeCity: 'நகரத்தை மாற்று',
+      cancelChangeCity: 'ரத்து செய்',
       statusSafe: 'பாதுகாப்பான வரம்பிற்குள் உள்ளது',
       statusModerate: 'மிதமானது — மேம்படுத்த வாய்ப்புள்ளது',
       statusNearLimit: 'தினசரி வரம்பிற்கு அருகில் — கவனமாக இருங்கள்',

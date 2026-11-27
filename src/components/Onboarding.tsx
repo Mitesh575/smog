@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { useProfile } from '../hooks/useProfile';
-import { createDebouncedSearch, type CityResult } from '../lib/aqi';
+import type { CityResult } from '../lib/aqi';
 import {
   CO2_PER_KM,
   COOKING_PM25_ADDITION,
-  QUICK_CITIES,
   type CommuteMode,
   type CookingFuel,
 } from '../lib/config';
 import { getTranslations, type Language } from '../lib/i18n';
+import CityPicker from './CityPicker';
 
 interface OnboardingForm {
   city: string;
@@ -69,44 +69,12 @@ export default function Onboarding() {
   const [form, setForm] = useState<OnboardingForm>(() =>
     profile ? { ...profile } : DEFAULT_FORM,
   );
-  const [cityResults, setCityResults] = useState<CityResult[]>([]);
-  const [showResults, setShowResults] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
-  const cityInputRef = useRef<HTMLInputElement>(null);
 
   const t = useMemo(() => getTranslations(form.language), [form.language]);
 
-  const debounced = useMemo(
-    () =>
-      createDebouncedSearch(
-        (results) => {
-          setCityResults(results);
-          setShowResults(results.length > 0);
-          setSearchError(null);
-        },
-        (msg) => setSearchError(msg),
-      ),
-    [],
-  );
-
-  useEffect(() => {
-    return () => debounced.cancel();
-  }, [debounced]);
-
-  useEffect(() => {
-    if (step === 1 && cityInputRef.current) {
-      cityInputRef.current.focus();
-    }
-  }, [step]);
-
-  const handleCityInput = useCallback(
-    (value: string) => {
-      setForm((prev) => ({ ...prev, city: value, latitude: 0, longitude: 0 }));
-      setSearchError(null);
-      debounced.search(value);
-    },
-    [debounced],
-  );
+  const handleCityTextChange = useCallback((value: string) => {
+    setForm((prev) => ({ ...prev, city: value, latitude: 0, longitude: 0 }));
+  }, []);
 
   const selectCity = useCallback((city: CityResult) => {
     const label = `${city.name}${city.admin1 ? `, ${city.admin1}` : ''}, ${city.country}`;
@@ -116,8 +84,6 @@ export default function Onboarding() {
       latitude: city.latitude,
       longitude: city.longitude,
     }));
-    setShowResults(false);
-    setCityResults([]);
   }, []);
 
   const updateField = useCallback(
@@ -160,8 +126,13 @@ export default function Onboarding() {
     }
   }, [step]);
 
+  const handleQuickSave = useCallback(() => {
+    if (form.city.trim().length > 0 && form.latitude !== 0) {
+      saveProfile({ ...form });
+    }
+  }, [form, saveProfile]);
+
   const progressPct = `${(step / TOTAL_STEPS) * 100}%`;
-  const showCityHint = form.latitude === 0 && form.city.trim().length > 0;
 
   return (
     <section className="min-h-[70vh] flex flex-col justify-center" aria-label={t.onboarding.welcome}>
@@ -187,81 +158,14 @@ export default function Onboarding() {
         <div className="card">
           <h2 className="text-2xl font-bold text-gray-900 mb-2">{t.onboarding.welcome}</h2>
           <p className="text-gray-700 mb-6">{t.onboarding.subtitle}</p>
-          <div className="relative">
-            <label htmlFor="city-input" className="block text-sm font-semibold text-gray-800 mb-2">
-              {t.onboarding.cityLabel}
-            </label>
-            <input
-              ref={cityInputRef}
-              id="city-input"
-              type="text"
-              className="input-field"
-              placeholder={t.onboarding.cityPlaceholder}
-              value={form.city}
-              onChange={(e) => handleCityInput(e.target.value)}
-              autoComplete="off"
-              role="combobox"
-              aria-expanded={showResults}
-              aria-controls="city-results"
-              aria-autocomplete="list"
-              aria-describedby={showCityHint || searchError ? 'city-feedback' : undefined}
-            />
-            {(showCityHint || searchError) && (
-              <p
-                id="city-feedback"
-                className={`text-sm mt-2 ${searchError ? 'text-red-700' : 'text-amber-800'}`}
-                role="status"
-                aria-live="polite"
-              >
-                {searchError ?? t.onboarding.cityHint}
-              </p>
-            )}
-            {showResults && (
-              <ul
-                id="city-results"
-                className="absolute z-20 w-full bg-white border border-gray-300 rounded-lg mt-1 shadow-lg max-h-60 overflow-auto"
-                role="listbox"
-                aria-label={t.onboarding.cityLabel}
-              >
-                {cityResults.map((city, idx) => {
-                  const optionLabel = `${city.name}${city.admin1 ? `, ${city.admin1}` : ''}, ${city.country}`;
-                  return (
-                    <li key={`${city.latitude}-${city.longitude}-${idx}`} role="none">
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={false}
-                        aria-label={optionLabel}
-                        className="w-full text-left px-4 py-3 hover:bg-blue-50 focus:bg-blue-50 min-h-[44px] text-gray-900"
-                        onClick={() => selectCity(city)}
-                      >
-                        <span className="font-semibold">{city.name}</span>
-                        {city.admin1 && <span className="text-gray-700">, {city.admin1}</span>}
-                        <span className="text-gray-600">, {city.country}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-          <div className="mt-4">
-            <p className="text-xs font-semibold text-gray-700 mb-2">
-              {t.onboarding.quickCitiesLabel}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {QUICK_CITIES.map((city) => (
-                <button
-                  key={city.name}
-                  type="button"
-                  onClick={() => selectCity(city)}
-                  className="px-3 py-2 rounded-full border border-gray-300 bg-gray-50 hover:bg-blue-50 hover:border-blue-600 text-xs font-semibold text-gray-900 min-h-[44px] transition-colors"
-                >
-                  {city.name}
-                </button>
-              ))}
-            </div>
-          </div>
+          <CityPicker
+            value={form.city}
+            hasCoordinates={form.latitude !== 0}
+            t={t}
+            autoFocus
+            onTextChange={handleCityTextChange}
+            onSelectCity={selectCity}
+          />
         </div>
       )}
 
@@ -422,10 +326,20 @@ export default function Onboarding() {
         </div>
       )}
 
-      <div className="flex gap-3 mt-6">
+      <div className="flex flex-wrap gap-3 mt-6">
         {step > 1 && (
           <button type="button" className="btn-secondary flex-1" onClick={handleBack}>
             {t.onboarding.back}
+          </button>
+        )}
+        {profile && step < TOTAL_STEPS && (
+          <button
+            type="button"
+            className="btn-secondary flex-1"
+            onClick={handleQuickSave}
+            disabled={form.city.trim().length === 0 || form.latitude === 0}
+          >
+            {t.onboarding.saveAndView}
           </button>
         )}
         <button

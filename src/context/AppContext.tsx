@@ -81,13 +81,21 @@ function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'SET_VIEW':
       return { ...state, currentView: action.view, error: null };
-    case 'SET_PROFILE':
+    case 'SET_PROFILE': {
       saveProfileToStorage(action.profile);
+      const locationChanged =
+        state.profile?.latitude !== action.profile.latitude ||
+        state.profile?.longitude !== action.profile.longitude ||
+        state.profile?.city !== action.profile.city;
       return {
         ...state,
         profile: action.profile,
         preferredLanguage: action.profile.language,
+        aqiData: locationChanged ? null : state.aqiData,
+        plan: null,
+        impact: null,
       };
+    }
     case 'SET_LANGUAGE': {
       const updatedProfile = state.profile
         ? { ...state.profile, language: action.language }

@@ -77,10 +77,11 @@ const CityMapCard = React.memo(function CityMapCard({
       {expanded && (
         <div id="city-map-frame" className="mt-3 space-y-2">
           <iframe
+            key={embedUrl}
             title={`${title}: ${city}`}
             src={embedUrl}
-            loading="lazy"
-            className="w-full h-48 rounded-lg border border-gray-300 bg-gray-100"
+            referrerPolicy="strict-origin-when-cross-origin"
+            className="w-full h-56 rounded-lg border border-gray-300 bg-gray-100"
           />
           <div className="text-right">
             <a

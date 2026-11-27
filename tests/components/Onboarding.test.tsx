@@ -103,4 +103,43 @@ describe('Onboarding flow', () => {
     expect(saved.commuteMode).toBe('metro');
     expect(saved.hasPurifier).toBe(true);
   });
+
+  it('lets returning users clear city and quick-save directly to dashboard', async () => {
+    localStorage.setItem(
+      'smog-budget-profile',
+      JSON.stringify({
+        city: 'Delhi, India',
+        latitude: 28.65,
+        longitude: 77.23,
+        adults: 2,
+        children: 0,
+        elderly: 0,
+        commuteMode: 'bus',
+        commuteDistanceKm: 10,
+        hasPurifier: false,
+        cookingFuel: 'lpg',
+        language: 'en',
+      }),
+    );
+
+    const user = userEvent.setup();
+    render(
+      <AppProvider>
+        <Onboarding />
+      </AppProvider>,
+    );
+
+    const clearBtn = screen.getByRole('button', { name: /Clear city/i });
+    await user.click(clearBtn);
+    expect(screen.getByLabelText(/Your City/i)).toHaveValue('');
+    expect(screen.getByRole('button', { name: /Save & View Dashboard/i })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Chennai' }));
+    const saveBtn = screen.getByRole('button', { name: /Save & View Dashboard/i });
+    expect(saveBtn).toBeEnabled();
+    await user.click(saveBtn);
+
+    const updated = JSON.parse(localStorage.getItem('smog-budget-profile') || '{}');
+    expect(updated.city).toContain('Chennai');
+  });
 });

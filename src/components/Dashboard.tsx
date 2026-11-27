@@ -1,8 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { useAqi } from '../hooks/useAqi';
 import { usePlan } from '../hooks/usePlan';
-import { formatHourRange } from '../lib/aqi';
+import { useProfile } from '../hooks/useProfile';
+import { formatHourRange, type CityResult } from '../lib/aqi';
 import { AQI_BREAKPOINTS, AQI_SCALE_NOTE } from '../lib/config';
 import { getTranslations } from '../lib/i18n';
 import {
@@ -13,6 +14,7 @@ import {
 } from '../lib/impact';
 import AirClarityVisual from './AirClarityVisual';
 import CityMapCard from './CityMapCard';
+import CityPicker from './CityPicker';
 import HourlyForecastChart from './HourlyForecastChart';
 
 function getLocalizedBudgetStatus(
@@ -51,8 +53,37 @@ const RISK_BADGE_STYLES: Record<'safe' | 'moderate' | 'nearLimit' | 'over', stri
  */
 const Dashboard = React.memo(function Dashboard() {
   const { state } = useAppContext();
+  const { saveProfile } = useProfile();
   const { aqiData, isLoading, error, refresh } = useAqi();
   const { generatePlan, isGenerating } = usePlan();
+  const [isChangingCity, setIsChangingCity] = useState(false);
+  const [cityDraft, setCityDraft] = useState('');
+
+  const openCitySwitcher = useCallback(() => {
+    setCityDraft('');
+    setIsChangingCity(true);
+  }, []);
+
+  const closeCitySwitcher = useCallback(() => {
+    setCityDraft('');
+    setIsChangingCity(false);
+  }, []);
+
+  const handleCitySwitch = useCallback(
+    (picked: CityResult) => {
+      if (!state.profile) return;
+      const label = `${picked.name}${picked.admin1 ? `, ${picked.admin1}` : ''}, ${picked.country}`;
+      saveProfile({
+        ...state.profile,
+        city: label,
+        latitude: picked.latitude,
+        longitude: picked.longitude,
+      });
+      setIsChangingCity(false);
+      setCityDraft('');
+    },
+    [state.profile, saveProfile],
+  );
 
   const t = useMemo(() => getTranslations(state.preferredLanguage), [state.preferredLanguage]);
 
@@ -94,11 +125,41 @@ const Dashboard = React.memo(function Dashboard() {
 
   if (error && !aqiData) {
     return (
-      <div className="card text-center" role="alert">
-        <p className="text-red-700 font-medium mb-4">{error}</p>
-        <button type="button" className="btn-primary" onClick={refresh}>
-          {t.common.retry}
-        </button>
+      <div className="space-y-4">
+        <div className="card text-center" role="alert">
+          <p className="text-red-700 font-medium mb-4">{error}</p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button type="button" className="btn-primary" onClick={refresh}>
+              {t.common.retry}
+            </button>
+            {state.profile && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={isChangingCity ? closeCitySwitcher : openCitySwitcher}
+                aria-expanded={isChangingCity}
+              >
+                {isChangingCity ? t.dashboard.cancelChangeCity : t.dashboard.changeCity}
+              </button>
+            )}
+          </div>
+        </div>
+        {isChangingCity && state.profile && (
+          <div
+            className="card border-blue-300 bg-blue-50/40"
+            role="region"
+            aria-label={t.dashboard.changeCity}
+          >
+            <CityPicker
+              value={cityDraft}
+              hasCoordinates={false}
+              t={t}
+              autoFocus
+              onTextChange={setCityDraft}
+              onSelectCity={handleCitySwitch}
+            />
+          </div>
+        )}
       </div>
     );
   }
@@ -106,13 +167,24 @@ const Dashboard = React.memo(function Dashboard() {
   return (
     <div className="space-y-4">
       <section aria-label={t.dashboard.title}>
-        <div className="flex items-start justify-between gap-2 mb-3">
+        <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">{t.dashboard.title}</h2>
             {state.profile && (
-              <p className="text-sm text-gray-700">
-                {t.dashboard.location}: {state.profile.city}
-              </p>
+              <div className="flex flex-wrap items-center gap-2 mt-1">
+                <p className="text-sm text-gray-700">
+                  {t.dashboard.location}:{' '}
+                  <span className="font-medium text-gray-900">{state.profile.city}</span>
+                </p>
+                <button
+                  type="button"
+                  className="text-xs font-semibold text-blue-700 underline hover:text-blue-900 min-h-[44px] px-2 inline-flex items-center"
+                  onClick={isChangingCity ? closeCitySwitcher : openCitySwitcher}
+                  aria-expanded={isChangingCity}
+                >
+                  {isChangingCity ? t.dashboard.cancelChangeCity : t.dashboard.changeCity}
+                </button>
+              </div>
             )}
           </div>
           <button
@@ -124,6 +196,23 @@ const Dashboard = React.memo(function Dashboard() {
             {t.dashboard.refresh}
           </button>
         </div>
+
+        {isChangingCity && state.profile && (
+          <div
+            className="card mb-4 border-blue-300 bg-blue-50/40"
+            role="region"
+            aria-label={t.dashboard.changeCity}
+          >
+            <CityPicker
+              value={cityDraft}
+              hasCoordinates={false}
+              t={t}
+              autoFocus
+              onTextChange={setCityDraft}
+              onSelectCity={handleCitySwitch}
+            />
+          </div>
+        )}
 
         <div className="card relative overflow-hidden" role="region" aria-label={t.dashboard.aqi}>
           {isLoading && !aqiData && (
@@ -188,6 +277,18 @@ const Dashboard = React.memo(function Dashboard() {
           )}
         </div>
       </section>
+
+      {state.profile && (
+        <CityMapCard
+          city={state.profile.city}
+          latitude={state.profile.latitude}
+          longitude={state.profile.longitude}
+          title={t.dashboard.cityMapTitle}
+          showLabel={t.dashboard.showMap}
+          hideLabel={t.dashboard.hideMap}
+          externalLabel={t.dashboard.openOsmLink}
+        />
+      )}
 
       {aqiData && (
         <section aria-label={t.dashboard.budget}>
@@ -319,18 +420,6 @@ const Dashboard = React.memo(function Dashboard() {
           subtitle={t.dashboard.claritySubtitle}
           outdoorLabel={t.dashboard.clarityOutdoorLabel}
           protectedLabel={t.dashboard.clarityProtectedLabel}
-        />
-      )}
-
-      {state.profile && (
-        <CityMapCard
-          city={state.profile.city}
-          latitude={state.profile.latitude}
-          longitude={state.profile.longitude}
-          title={t.dashboard.cityMapTitle}
-          showLabel={t.dashboard.showMap}
-          hideLabel={t.dashboard.hideMap}
-          externalLabel={t.dashboard.openOsmLink}
         />
       )}
 

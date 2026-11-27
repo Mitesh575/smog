@@ -50,9 +50,18 @@ const mockAqiData = {
 
 const useAqiMock = vi.fn();
 const generatePlanMock = vi.fn();
+const saveProfileMock = vi.fn();
 
 vi.mock('../../src/hooks/useAqi', () => ({
   useAqi: () => useAqiMock(),
+}));
+
+vi.mock('../../src/hooks/useProfile', () => ({
+  useProfile: () => ({
+    profile: mockProfile,
+    saveProfile: saveProfileMock,
+    resetProfile: vi.fn(),
+  }),
 }));
 
 vi.mock('../../src/hooks/usePlan', () => ({
@@ -159,5 +168,27 @@ describe('Dashboard states', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/Could not load air quality data/i);
     await user.click(screen.getByRole('button', { name: /Try Again/i }));
     expect(refreshMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows changing the city directly from the Dashboard', async () => {
+    useAqiMock.mockReturnValue({
+      aqiData: mockAqiData,
+      isLoading: false,
+      error: null,
+      refresh: vi.fn(),
+    });
+
+    const user = userEvent.setup();
+    render(<Dashboard />);
+
+    await user.click(screen.getByRole('button', { name: /Change city/i }));
+    expect(screen.getByLabelText(/Your City/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Chennai' }));
+    expect(saveProfileMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        city: expect.stringContaining('Chennai'),
+      }),
+    );
   });
 });
