@@ -5,6 +5,7 @@ import { createDebouncedSearch, type CityResult } from '../lib/aqi';
 import {
   CO2_PER_KM,
   COOKING_PM25_ADDITION,
+  QUICK_CITIES,
   type CommuteMode,
   type CookingFuel,
 } from '../lib/config';
@@ -244,6 +245,23 @@ export default function Onboarding() {
               </ul>
             )}
           </div>
+          <div className="mt-4">
+            <p className="text-xs font-semibold text-gray-700 mb-2">
+              {t.onboarding.quickCitiesLabel}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {QUICK_CITIES.map((city) => (
+                <button
+                  key={city.name}
+                  type="button"
+                  onClick={() => selectCity(city)}
+                  className="px-3 py-2 rounded-full border border-gray-300 bg-gray-50 hover:bg-blue-50 hover:border-blue-600 text-xs font-semibold text-gray-900 min-h-[44px] transition-colors"
+                >
+                  {city.name}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
@@ -378,20 +396,26 @@ export default function Onboarding() {
       {step === 5 && (
         <div className="card">
           <h2 className="text-xl font-bold text-gray-900 mb-5">{t.onboarding.languageLabel}</h2>
-          <div className="flex gap-3">
-            {(['en', 'hi'] as const).map((lang) => (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {(
+              [
+                { code: 'en', label: 'English' },
+                { code: 'hi', label: 'हिन्दी (Hindi)' },
+                { code: 'ta', label: 'தமிழ் (Tamil)' },
+              ] as const
+            ).map(({ code, label }) => (
               <button
-                key={lang}
+                key={code}
                 type="button"
-                className={`flex-1 p-4 rounded-lg border-2 text-center font-semibold min-h-[44px] transition-colors ${
-                  form.language === lang
+                className={`p-4 rounded-lg border-2 text-center font-semibold min-h-[44px] transition-colors ${
+                  form.language === code
                     ? 'border-blue-700 bg-blue-50 text-gray-900'
                     : 'border-gray-300 bg-white text-gray-800 hover:border-gray-400'
                 }`}
-                onClick={() => updateField('language', lang)}
-                aria-pressed={form.language === lang}
+                onClick={() => updateField('language', code)}
+                aria-pressed={form.language === code}
               >
-                {lang === 'en' ? 'English' : 'हिन्दी (Hindi)'}
+                {label}
               </button>
             ))}
           </div>

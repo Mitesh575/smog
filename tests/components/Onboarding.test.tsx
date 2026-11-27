@@ -19,8 +19,28 @@ describe('Onboarding flow', () => {
 
     expect(screen.getByText(/Welcome to Smog Budget/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Your City/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Chennai' })).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Next/i })).toBeDisabled();
+  });
+
+  it('supports 1-tap quick city preset and Tamil language selection', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppProvider>
+        <Onboarding />
+      </AppProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Chennai' }));
+    expect(screen.getByRole('button', { name: /Next/i })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: /Next/i }));
+    await user.click(screen.getByRole('button', { name: /Next/i }));
+    await user.click(screen.getByRole('button', { name: /Next/i }));
+    await user.click(screen.getByRole('button', { name: /Next/i }));
+
+    await user.click(screen.getByRole('button', { name: /தமிழ்/i }));
+    expect(document.documentElement.lang).toBe('ta');
   });
 
   it('walks through all 5 steps with geocoding autocomplete and saves profile', async () => {

@@ -675,6 +675,67 @@ export function getBudgetStatusKey(
   return 'over';
 }
 
+/** Per-group daily budget comparison for households with vulnerable members. */
+export interface MemberRiskEntry {
+  group: 'adults' | 'children' | 'elderly';
+  budgetTotal: number;
+  budgetUsedPct: number;
+  statusKey: 'safe' | 'moderate' | 'nearLimit' | 'over';
+}
+
+/**
+ * Compute individual budget percentages for each member group present in a household.
+ * Uses pure WHO-guideline-based group budgets (adults 360, children 252, elderly 270 µg·h/m³).
+ *
+ * @param totalExposure - Household baseline daily exposure in µg·h/m³
+ * @param adults - Number of adults
+ * @param children - Number of children
+ * @param elderly - Number of elderly members
+ * @returns Array of risk entries for each group with count > 0
+ */
+export function calculateMemberRiskSplit(
+  totalExposure: number,
+  adults: number,
+  children: number,
+  elderly: number,
+): MemberRiskEntry[] {
+  const entries: MemberRiskEntry[] = [];
+  const safeExposure = Number.isFinite(totalExposure) && totalExposure >= 0 ? totalExposure : 0;
+
+  if (adults > 0) {
+    const budgetTotal = BASE_DAILY_BUDGET;
+    const budgetUsedPct = Math.round((safeExposure / budgetTotal) * 100);
+    entries.push({
+      group: 'adults',
+      budgetTotal,
+      budgetUsedPct,
+      statusKey: getBudgetStatusKey(budgetUsedPct),
+    });
+  }
+  if (children > 0) {
+    const budgetTotal = round2(BASE_DAILY_BUDGET * BUDGET_ADJUSTMENTS.childrenFactor);
+    const budgetUsedPct = Math.round((safeExposure / budgetTotal) * 100);
+    entries.push({
+      group: 'children',
+      budgetTotal,
+      budgetUsedPct,
+      statusKey: getBudgetStatusKey(budgetUsedPct),
+    });
+  }
+  if (elderly > 0) {
+    const budgetTotal = round2(BASE_DAILY_BUDGET * BUDGET_ADJUSTMENTS.elderlyFactor);
+    const budgetUsedPct = Math.round((safeExposure / budgetTotal) * 100);
+    entries.push({
+      group: 'elderly',
+      budgetTotal,
+      budgetUsedPct,
+      statusKey: getBudgetStatusKey(budgetUsedPct),
+    });
+  }
+
+  return entries;
+}
+
 /**
  * Generate a human-readable English summary of a budget percentage.
  *

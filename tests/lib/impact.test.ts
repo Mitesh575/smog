@@ -8,6 +8,7 @@ import {
   calculateDailyBudget,
   calculateDailyExposure,
   calculateImpactComparison,
+  calculateMemberRiskSplit,
   calculateSegmentExposure,
   getBudgetStatus,
   getBudgetStatusKey,
@@ -212,6 +213,14 @@ describe('schedules and status helpers', () => {
     const allLabels = [...base, ...opt].map((s) => s.activity.toLowerCase()).join(' ');
     expect(allLabels).not.toContain('sealed');
     expect(allLabels).not.toContain('closed windows');
+  });
+
+  it('calculates per-member risk split across adults, children, and elderly', () => {
+    const split = calculateMemberRiskSplit(300, 2, 1, 1);
+    expect(split).toHaveLength(3);
+    expect(split[0]).toMatchObject({ group: 'adults', budgetTotal: 360, budgetUsedPct: 83 });
+    expect(split[1]).toMatchObject({ group: 'children', budgetTotal: 252, budgetUsedPct: 119 });
+    expect(split[2]).toMatchObject({ group: 'elderly', budgetTotal: 270, budgetUsedPct: 111 });
   });
 
   it('classifies budget status keys and descriptions', () => {

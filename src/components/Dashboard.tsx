@@ -8,8 +8,10 @@ import { getTranslations } from '../lib/i18n';
 import {
   calculateDailyBudget,
   calculateImpactComparison,
+  calculateMemberRiskSplit,
   getBudgetStatusKey,
 } from '../lib/impact';
+import HourlyForecastChart from './HourlyForecastChart';
 
 function getLocalizedBudgetStatus(
   percentage: number,
@@ -34,8 +36,16 @@ function getProgressBarColor(percentage: number): string {
   return '#15803d';
 }
 
+const RISK_BADGE_STYLES: Record<'safe' | 'moderate' | 'nearLimit' | 'over', string> = {
+  safe: 'bg-green-100 text-green-900 border-green-300',
+  moderate: 'bg-amber-100 text-amber-900 border-amber-300',
+  nearLimit: 'bg-orange-100 text-orange-900 border-orange-300',
+  over: 'bg-red-100 text-red-900 border-red-300',
+};
+
 /**
- * Live AQI, PM2.5, US EPA AQI scale legend, and household daily budget dashboard.
+ * Live AQI, PM2.5, 24h forecast chart & windows, member risk split,
+ * US EPA AQI scale legend, and household daily budget dashboard.
  */
 const Dashboard = React.memo(function Dashboard() {
   const { state } = useAppContext();
@@ -49,9 +59,9 @@ const Dashboard = React.memo(function Dashboard() {
     return Math.round(calculateDailyBudget(state.profile.children, state.profile.elderly));
   }, [state.profile]);
 
-  const budgetUsed = useMemo(() => {
-    if (!state.profile || !aqiData) return 0;
-    const impact = calculateImpactComparison(
+  const baselineImpact = useMemo(() => {
+    if (!state.profile || !aqiData) return null;
+    return calculateImpactComparison(
       aqiData.pm25,
       state.profile.children,
       state.profile.elderly,
@@ -60,8 +70,20 @@ const Dashboard = React.memo(function Dashboard() {
       state.profile.hasPurifier,
       state.profile.cookingFuel,
     );
-    return Math.round(impact.budgetUsedWithout);
   }, [state.profile, aqiData]);
+
+  const budgetUsed = baselineImpact ? Math.round(baselineImpact.budgetUsedWithout) : 0;
+
+  const memberSplit = useMemo(() => {
+    if (!state.profile || !baselineImpact) return [];
+    if (state.profile.children === 0 && state.profile.elderly === 0) return [];
+    return calculateMemberRiskSplit(
+      baselineImpact.withoutPlan.totalExposure,
+      state.profile.adults,
+      state.profile.children,
+      state.profile.elderly,
+    );
+  }, [state.profile, baselineImpact]);
 
   const budgetStatusText = useMemo(
     () => getLocalizedBudgetStatus(budgetUsed, t),
@@ -197,6 +219,27 @@ const Dashboard = React.memo(function Dashboard() {
         </section>
       )}
 
+      {memberSplit.length > 0 && (
+        <section className="card" aria-label={t.dashboard.memberRiskTitle}>
+          <h3 className="text-base font-bold text-gray-900 mb-1">{t.dashboard.memberRiskTitle}</h3>
+          <p className="text-xs text-gray-700 mb-3">{t.dashboard.memberRiskSubtitle}</p>
+          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {memberSplit.map((entry) => (
+              <li
+                key={entry.group}
+                className={`rounded-lg border p-2.5 text-xs ${RISK_BADGE_STYLES[entry.statusKey]}`}
+              >
+                <p className="font-bold">{t.dashboard.memberGroups[entry.group]}</p>
+                <p className="text-base font-bold mt-0.5">{entry.budgetUsedPct}%</p>
+                <p className="mt-0.5">
+                  {Math.round(entry.budgetTotal)} {t.dashboard.budgetUnit}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {aqiData?.forecast && (
         <section className="card" aria-label={t.dashboard.forecastTitle}>
           <h3 className="text-lg font-bold text-gray-900 mb-3">{t.dashboard.forecastTitle}</h3>
@@ -226,6 +269,14 @@ const Dashboard = React.memo(function Dashboard() {
               </p>
             </div>
           </div>
+
+          <HourlyForecastChart
+            hourly={aqiData.forecast.hourly}
+            title={t.dashboard.hourlyChartTitle}
+            bestStartTime={aqiData.forecast.bestWindow.startTime}
+            peakStartTime={aqiData.forecast.peakWindow.startTime}
+          />
+
           <p className="text-xs text-gray-700 mt-2">{t.dashboard.forecastNote}</p>
         </section>
       )}

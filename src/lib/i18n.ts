@@ -11,8 +11,9 @@ const translations = {
       welcome: 'Welcome to Smog Budget',
       subtitle: 'Set up your household in up to 5 quick taps for a personalized smog plan.',
       cityLabel: 'Your City',
-      cityPlaceholder: 'Type your city name (e.g. Delhi, Lahore, Beijing)...',
-      cityHint: 'Please select a city from the autocomplete suggestions.',
+      cityPlaceholder: 'Type your city name (e.g. Delhi, Chennai, Lahore)...',
+      quickCitiesLabel: 'Quick presets (live AQI):',
+      cityHint: 'Please select a city from the autocomplete suggestions or quick presets.',
       householdLabel: 'Household Members',
       adults: 'Adults',
       children: 'Children (under 14)',
@@ -89,6 +90,13 @@ const translations = {
         'Based on WHO 24h guideline (15 µg/m³ × 24h = 360 µg·h/m³), adjusted for children/elderly.',
       budgetUnit: 'µg·h/m³',
       budgetUsed: 'of daily budget (without changes)',
+      memberRiskTitle: 'Member Risk Split (Today’s Baseline)',
+      memberRiskSubtitle: 'Comparing today’s baseline exposure against each group’s allowance:',
+      memberGroups: {
+        adults: 'Adults',
+        children: 'Children',
+        elderly: 'Elderly',
+      },
       viewPlan: 'Build My Daily Plan',
       refresh: 'Refresh AQI',
       refreshing: 'Refreshing AQI data...',
@@ -99,6 +107,7 @@ const translations = {
       statusNearLimit: 'Near your daily limit — take precautions',
       statusOver: 'Over budget — reduce exposure urgently',
       forecastTitle: 'Today’s 24-Hour Air Windows',
+      hourlyChartTitle: '24-Hour US AQI Trend (Hourly)',
       bestWindow: 'Cleanest outdoor window',
       peakWindow: 'Peak smog window (stay indoors)',
       avgAqiLabel: 'Avg US AQI',
@@ -190,6 +199,8 @@ const translations = {
       title: 'Share with Your Community',
       subtitle: 'One-tap summary card for family, school, or neighborhood groups.',
       shareCard: 'Share / Copy Plan Card',
+      downloadPng: 'Download PNG Card',
+      downloaded: 'PNG card downloaded!',
       copied: 'Plan card copied to clipboard!',
       shareError: 'Could not copy automatically. Select the card text above to copy.',
     },
@@ -238,8 +249,9 @@ const translations = {
       welcome: 'स्मॉग बजट में आपका स्वागत है',
       subtitle: 'व्यक्तिगत स्मॉग योजना के लिए 5 आसान टैप में अपना विवरण चुनें।',
       cityLabel: 'आपका शहर',
-      cityPlaceholder: 'शहर का नाम लिखें (जैसे Delhi, Lucknow)...',
-      cityHint: 'कृपया सुझाव सूची में से अपना शहर चुनें।',
+      cityPlaceholder: 'शहर का नाम लिखें (जैसे Delhi, Chennai, Lucknow)...',
+      quickCitiesLabel: 'त्वरित शहर चुनें (लाइव AQI):',
+      cityHint: 'कृपया सुझाव सूची में से शहर चुनें या त्वरित बटन दबाएं।',
       householdLabel: 'घर के सदस्य',
       adults: 'वयस्क',
       children: 'बच्चे (14 से कम)',
@@ -316,6 +328,13 @@ const translations = {
         'WHO 24 घंटे दिशानिर्देश (15 µg/m³ × 24h = 360 µg·h/m³) पर आधारित, बच्चों/बुज़ुर्गों के लिए समायोजित।',
       budgetUnit: 'µg·h/m³',
       budgetUsed: 'दैनिक बजट उपयोग (बिना बदलाव)',
+      memberRiskTitle: 'सदस्य जोखिम विभाजन (आज का आधार)',
+      memberRiskSubtitle: 'प्रत्येक समूह के बजट से आज के आधार एक्सपोज़र की तुलना:',
+      memberGroups: {
+        adults: 'वयस्क',
+        children: 'बच्चे',
+        elderly: 'बुज़ुर्ग',
+      },
       viewPlan: 'मेरी दैनिक योजना बनाएं',
       refresh: 'AQI रिफ्रेश करें',
       refreshing: 'AQI डेटा लोड हो रहा है...',
@@ -326,6 +345,7 @@ const translations = {
       statusNearLimit: 'दैनिक सीमा के करीब — सावधानी बरतें',
       statusOver: 'बजट से अधिक — तुरंत एक्सपोज़र कम करें',
       forecastTitle: 'आज के 24-घंटे के एयर विंडो',
+      hourlyChartTitle: '24-घंटे US AQI रुझान (प्रति घंटा)',
       bestWindow: 'बाहर जाने का सबसे साफ समय',
       peakWindow: 'सबसे अधिक स्मॉग समय (अंदर रहें)',
       avgAqiLabel: 'औसत US AQI',
@@ -417,6 +437,8 @@ const translations = {
       title: 'समुदाय के साथ साझा करें',
       subtitle: 'परिवार, स्कूल या मोहल्ले के समूहों के लिए एक-टैप शेयर कार्ड।',
       shareCard: 'योजना कार्ड साझा / कॉपी करें',
+      downloadPng: 'PNG कार्ड डाउनलोड करें',
+      downloaded: 'PNG कार्ड डाउनलोड हो गया!',
       copied: 'योजना कार्ड कॉपी हो गया!',
       shareError: 'स्वतः कॉपी नहीं हो सका। ऊपर दिए कार्ड टेक्स्ट को कॉपी करें।',
     },
@@ -456,15 +478,253 @@ const translations = {
       settings: 'प्रोफ़ाइल बदलें',
     },
   },
+  ta: {
+    appName: 'ஸ்மாக் பட்ஜெட்',
+    tagline: 'தனிப்பயன் தினசரி காற்று வெளிப்பாடு திட்டத்துடன் மாசை எதிர்கொள்ளுங்கள்',
+    skipToContent: 'முதன்மை உள்ளடக்கத்திற்குச் செல்லவும்',
+
+    onboarding: {
+      welcome: 'ஸ்மாக் பட்ஜெட்டிற்கு வரவேற்கிறோம்',
+      subtitle: 'தனிப்பயன் திட்டத்தைப் பெற 5 எளிய படிகளில் உங்கள் விவரங்களைத் தேர்ந்தெடுக்கவும்.',
+      cityLabel: 'உங்கள் நகரம்',
+      cityPlaceholder: 'நகரத்தின் பெயரை உள்ளிடவும் (எ.கா. Chennai, Delhi)...',
+      quickCitiesLabel: 'விரைவு நகரங்கள் (நேரலை AQI):',
+      cityHint: 'பட்டியலிலிருந்து நகரத்தைத் தேர்வு செய்யவும் அல்லது விரைவு நகரத்தை அழுத்தவும்.',
+      householdLabel: 'குடும்ப உறுப்பினர்கள்',
+      adults: 'பெரியவர்கள்',
+      children: 'குழந்தைகள் (14க்கு கீழ்)',
+      elderly: 'முதியவர்கள் (65+)',
+      commuteLabel: 'முதன்மை பயண முறை',
+      commuteDistance: 'ஒரு வழி தூரம் (கி.மீ)',
+      purifierLabel: 'வீட்டில் ஏர் ப்யூரிஃபையர் உள்ளதா?',
+      yes: 'ஆம், உள்ளது',
+      no: 'இல்லை',
+      cookingLabel: 'சமையல் எரிபொருள்',
+      languageLabel: 'விருப்பமான மொழி',
+      next: 'அடுத்து',
+      back: 'பின்னால்',
+      getMyPlan: 'என் திட்டத்தை உருவாக்கு',
+      step: 'படி',
+      of: 'இல்',
+      searchingCities: 'நகரங்கள் தேடப்படுகின்றன...',
+      noCitiesFound: 'நகரம் கிடைக்கவில்லை. வேறு எழுத்துக்கூட்டலை முயற்சிக்கவும்.',
+    },
+
+    commute: {
+      walk: 'நடை',
+      cycle: 'சைக்கிள்',
+      metro: 'மெட்ரோ / ரயில்',
+      bus: 'பேருந்து',
+      twoWheeler: 'இருசக்கர வாகனம்',
+      car: 'கார்',
+      auto: 'ஆட்டோ',
+    },
+
+    cooking: {
+      lpg: 'எல்பிஜி சிலிண்டர்',
+      electric: 'மின்சாரம் / இண்டக்ஷன்',
+      biomass: 'விறகு / உயிரி எரிபொருள்',
+      piped_gas: 'குழாய் இயற்கை எரிவாயு',
+    },
+
+    environments: {
+      outdoors: 'வெளிப்புறம் (நேரடி காற்று)',
+      vehicle: 'மூடிய காருக்குள்',
+      indoorsNoPurifier: 'ப்யூரிஃபையர் இல்லாமல் வீட்டிற்குள்',
+      indoorsWithPurifier: 'HEPA ப்யூரிஃபையருடன் வீட்டிற்குள்',
+    },
+
+    masks: {
+      none: 'மாஸ்க் இல்லை',
+      cloth: 'துணி மாஸ்க்',
+      surgical: 'சர்ஜிக்கல் மாஸ்க்',
+      n95: 'N95 முகக்கவசம்',
+    },
+
+    activities: {
+      sleep: 'தூக்கம்',
+      commute: 'பயணம்',
+      commuteMasked: 'பயணம் (N95 மாஸ்க்குடன்)',
+      outdoorActivities: 'வெளிப்புற செயல்பாடுகள்',
+      outdoorActivitiesMasked: 'வெளிப்புற செயல்பாடுகள் (N95 மாஸ்க்குடன்)',
+      movedIndoors: 'வீட்டிற்குள் மாற்றப்பட்ட நேரம்',
+      workIndoors: 'வேலை / பள்ளி (உள்ளே)',
+      cooking: 'சமையல்',
+      cookingVentilated: 'சமையல் (காற்றோட்டத்துடன்)',
+      homeOther: 'வீடு (பிற உள் நேரம்)',
+    },
+
+    dashboard: {
+      title: 'தற்போதைய காற்றுத் தரம்',
+      aqi: 'US AQI',
+      pm25: 'PM2.5',
+      ugm3: 'µg/m³',
+      scale: 'பயன்படுத்தப்படும் அளவுகோல்: US EPA AQI (0–500)',
+      scaleReferenceTitle: 'US EPA AQI அளவுகோல் குறிப்பு',
+      budget: 'தினசரி வெளிப்பாடு பட்ஜெட்',
+      budgetFormula:
+        'WHO 24 மணி நேர வழிகாட்டுதல் (15 µg/m³ × 24h = 360 µg·h/m³) அடிப்படையில் குழந்தை/முதியவர்களுக்கு சரிசெய்யப்பட்டது.',
+      budgetUnit: 'µg·h/m³',
+      budgetUsed: 'தினசரி பட்ஜெட் பயன்பாடு (மாற்றமின்றி)',
+      memberRiskTitle: 'உறுப்பினர் ஆபத்து பிரிவு (இன்றைய அடிப்படை)',
+      memberRiskSubtitle: 'ஒவ்வொரு குழுவின் வரம்புடன் இன்றைய வெளிப்பாட்டை ஒப்பிடுக:',
+      memberGroups: {
+        adults: 'பெரியவர்கள்',
+        children: 'குழந்தைகள்',
+        elderly: 'முதியவர்கள்',
+      },
+      viewPlan: 'என் தினசரி திட்டத்தை உருவாக்கு',
+      refresh: 'AQI புதுப்பி',
+      refreshing: 'AQI தரவு ஏற்றப்படுகிறது...',
+      lastUpdated: 'அளவீடு நேரம்',
+      location: 'இடம்',
+      statusSafe: 'பாதுகாப்பான வரம்பிற்குள் உள்ளது',
+      statusModerate: 'மிதமானது — மேம்படுத்த வாய்ப்புள்ளது',
+      statusNearLimit: 'தினசரி வரம்பிற்கு அருகில் — கவனமாக இருங்கள்',
+      statusOver: 'பட்ஜெட்டை தாண்டியது — உடனடியாக வெளிப்பாட்டைக் குறைக்கவும்',
+      forecastTitle: 'இன்றைய 24-மணி நேர காற்று நிலை',
+      hourlyChartTitle: '24-மணி நேர US AQI போக்கு (மணிநேரத்திற்கு)',
+      bestWindow: 'வெளியே செல்ல சிறந்த நேரம்',
+      peakWindow: 'அதிக மாசு நேரம் (உள்ளே இருக்கவும்)',
+      avgAqiLabel: 'சராசரி US AQI',
+      forecastNote: 'இன்றைய Open-Meteo 24-மணி நேர கணிப்பிலிருந்து (உள்ளூர் நேரம்).',
+    },
+
+    plan: {
+      title: 'உங்கள் தனிப்பயன் திட்டம்',
+      morning: 'காலை நடைமுறை',
+      daytime: 'பகல் நேரம்',
+      evening: 'மாலை நேரம்',
+      indoorHacks: 'குறைந்த செலவு உள் காற்று வழிகள்',
+      sustainable: 'நிலையான மாற்று வழிகள்',
+      kidElderly: 'குழந்தைகள் & முதியோருக்கான சிறப்பு கவனம்',
+      aiSummaryTitle: 'உங்கள் எண்களின் எளிய விளக்கம்',
+      effort: 'முயற்சி',
+      why: 'ஏன் உதவுகிறது',
+      directImpactLabel: 'மதிப்பிடப்பட்ட நேரடி தாக்கம்',
+      optionalScenarioBadge: 'விருப்பத் தேர்வு',
+      viewImpact: 'தாக்கம் & காலவரிசையைப் பார்',
+      generateNow: 'திட்டத்தை உருவாக்கு',
+      generating: 'உங்கள் திட்டம் உருவாக்கப்படுகிறது...',
+      fallbackNotice: 'நேரலை AI கிடைக்கவில்லை — பாதுகாப்பான பரிந்துரைகள் காட்டப்படுகின்றன.',
+      low: 'குறைந்த முயற்சி',
+      medium: 'நடுத்தர முயற்சி',
+      high: 'அதிக முயற்சி',
+    },
+
+    impact: {
+      title: 'நேரடி தாக்கம் & காலவரிசை',
+      withoutPlan: 'மாற்றங்கள் இல்லாமல் உங்கள் நாள்',
+      withPlan: 'இந்தத் திட்டத்துடன் உங்கள் நாள்',
+      saved: 'சேமிக்கப்பட்ட வெளிப்பாடு',
+      co2Saved: 'CO₂ சேமிப்பு',
+      dailyLabel: 'ஒரு நாளுக்கு',
+      weeklyExposureLabel: 'ஒரு வாரத்திற்கு (7 நாட்கள்)',
+      weeklyCo2Label: 'ஒரு வாரத்திற்கு (5 பயண நாட்கள்)',
+      budgetUsed: 'தினசரி பட்ஜெட் பயன்பாடு',
+      perChoiceTitle: 'ஒவ்வொரு தேர்வின் சேமிப்பு (குறியீட்டில் கணக்கீடு)',
+      timelineTitle: 'திட்டத்துடன் / இல்லாமல் காலவரிசை',
+      optionalScenarioTag: 'விருப்பத் தேர்வு (சேர்த்தால்)',
+      choiceTitles: {
+        mask: 'பயணம் மற்றும் வெளியே N95 மாஸ்க் அணியவும்',
+        outdoorShift: '30 நிமிட வெளிப்புற நேரத்தை உள்ளே மாற்றவும்',
+        cooking: 'சமையலறை காற்றோட்டத்தை மேம்படுத்தவும்',
+        purifier: 'தூக்கத்தில் HEPA ஏர் ப்யூரிஃபையர்',
+        commute: 'மெட்ரோ பயணத்திற்கு மாறி மாசை குறைக்கவும்',
+      },
+      periods: {
+        morning: 'காலை (பயணம்)',
+        daytime: 'பகல் (வேலை, வெளி & உள் மாற்றம்)',
+        evening: 'மாலை (சமையல் & வீடு)',
+        night: 'இரவு (தூக்கம்)',
+      },
+      assumptions: 'கணக்கீட்டு அனுமானங்களைப் பார் (தோராய மதிப்புகள்)',
+      assumptionsTitle: 'கணக்கீட்டு அனுமானங்கள்',
+      assumptionsNote:
+        'கீழே உள்ள காரணிகள் அனைத்தும் சராசரி தோராய மதிப்புகள்; நேரடி அளவீடுகள் அல்ல.',
+      envTableTitle: 'சுற்றுச்சூழல் காரணிகள் (தோராயம்)',
+      envHeader: 'சுற்றுச்சூழல்',
+      factorHeader: 'காரணி',
+      maskTableTitle: 'மாஸ்க் வடிகட்டுதல் (தோராயம்)',
+      maskHeader: 'மாஸ்க் வகை',
+      filtrationHeader: 'வடிகட்டுதல்',
+      co2TableTitle: 'கி.மீ-க்கு CO₂ (தோராயம்)',
+      modeHeader: 'பயண முறை',
+      co2Header: 'கிராம் CO₂/கி.மீ',
+      cookingTableTitle: 'சமையல் PM2.5 சேர்க்கை (தோராயம்)',
+      fuelHeader: 'எரிபொருள்',
+      pm25AddedHeader: 'கூடுதல் µg/m³',
+      activity: 'செயல்பாடு',
+      hours: 'மணி',
+      concentration: 'பயனுள்ள PM2.5',
+      exposure: 'மொத்த வெளிப்பாடு',
+      grams: 'கிராம் CO₂',
+      perDay: 'ஒரு நாளுக்கு',
+      noData: 'உங்கள் தாக்கத்தைப் பார்க்க டாஷ்போர்டில் திட்டத்தை உருவாக்கவும்.',
+      whatIfTitle: 'மாற்றுத் தேர்வுகளை சோதிக்கவும் (What-If)',
+      whatIfSubtitle: 'நேரலை சேமிப்பைப் பார்க்க கீழே உள்ள தேர்வுகளை மாற்றவும்.',
+      whatIfMaskLabel: 'பயணம் & வெளிப்புற மாஸ்க்',
+      whatIfShiftLabel: '30 நிமிடம் வெளியே இருந்து உள்ளே மாற்றவும்',
+      whatIfVentilateLabel: 'சமைக்கும் போது காற்றோட்டத்தை இயக்கவும்',
+      whatIfPurifierLabel: 'வீட்டில் HEPA ப்யூரிஃபையர் இயக்கவும்',
+      whatIfMetroLabel: 'மெட்ரோவுக்கு மாறவும்',
+      whatIfReset: 'இயல்புநிலைக்கு மீட்டமை',
+    },
+
+    community: {
+      title: 'சமூகத்துடன் பகிரவும்',
+      subtitle: 'குடும்பம், பள்ளி அல்லது அண்டை வீட்டார் குழுக்களுக்கான ஒரு-தட்டல் அட்டை.',
+      shareCard: 'திட்ட அட்டையைப் பகிர் / நகலெடு',
+      downloadPng: 'PNG அட்டையைப் பதிவிறக்கு',
+      downloaded: 'PNG அட்டை பதிவிறக்கப்பட்டது!',
+      copied: 'திட்ட அட்டை நகலெடுக்கப்பட்டது!',
+      shareError: 'தானாக நகலெடுக்க முடியவில்லை. மேலுள்ள உரையை நகலெடுக்கவும்.',
+    },
+
+    chat: {
+      title: 'தொடர் உதவியாளர்',
+      subtitle: 'உங்கள் நேரலை AQI மற்றும் குடும்ப விவரங்களின் அடிப்படையில்.',
+      placeholder: 'மாஸ்க், பள்ளி பயணம், சமையல் அல்லது ப்யூரிஃபையர் பற்றி கேளுங்கள்...',
+      send: 'அனுப்பு',
+      thinking: 'சிந்திக்கிறது...',
+      error: 'தற்போது பதில் பெற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+      greeting:
+        'இன்றைய காற்றுத் தரம் அல்லது உங்கள் திட்டம் பற்றி எதையும் கேளுங்கள். எல்லா பதில்களும் உங்கள் நேரலை AQI மற்றும் குடும்ப பட்ஜெட்டை அடிப்படையாகக் கொண்டவை.',
+      quickPrompts: [
+        'இன்று குழந்தைகள் வெளியே விளையாடுவது பாதுகாப்பானதா?',
+        'ப்யூரிஃபையர் இல்லாமல் வீட்டுக் காற்றை எப்படி சுத்தமாக வைப்பது?',
+        'என் பயணத்திற்கு எந்த மாஸ்க் சிறந்தது?',
+      ],
+    },
+
+    common: {
+      loading: 'ஏற்றுகிறது...',
+      error: 'ஏதோ தவறு நடந்தது',
+      retry: 'மீண்டும் முயற்சிக்கவும்',
+      disclaimer:
+        'இது மருத்துவ ஆலோசனை அல்ல; மூச்சுத்திணறல், நெஞ்சு வலி அல்லது தொடர் இருமல் போன்ற அறிகுறிகளுக்கு மருத்துவரை அணுகவும்.',
+      approximation: 'அனைத்து வெளிப்பாடு மற்றும் CO₂ எண்களும் தோராய மதிப்புகள், அளவீடுகள் அல்ல.',
+      poweredBy: 'Open-Meteo நேரலை AQI • Gemini வழிகாட்டுதல்',
+    },
+
+    nav: {
+      dashboard: 'டாஷ்போர்டு',
+      plan: 'திட்டம்',
+      impact: 'தாக்கம்',
+      community: 'பகிர்',
+      chat: 'உரையாடல்',
+      settings: 'சுயவிவரம் மாற்று',
+    },
+  },
 } as const;
 
-export type Language = 'en' | 'hi';
+export type Language = 'en' | 'hi' | 'ta';
 export type Translations = (typeof translations)[Language];
 
 /**
  * Get the full localized strings dictionary for the chosen language.
  *
- * @param lang - 'en' or 'hi'
+ * @param lang - 'en', 'hi', or 'ta'
  * @returns Translations object
  */
 export function getTranslations(lang: Language): Translations {
@@ -487,34 +747,54 @@ export function formatChoiceAssumption(choice: ChoiceSaving, lang: Language): st
     case 'mask': {
       const hours = meta.maskHours ?? 0;
       const pct = meta.maskFiltrationPct ?? 90;
-      return lang === 'hi'
-        ? `${t.masks.n95} (~${pct}% फ़िल्ट्रेशन), ${hours} घंटे यात्रा और बाहर`
-        : `${t.masks.n95} (~${pct}% filtration) over ${hours}h commute & outdoors`;
+      if (lang === 'hi') {
+        return `${t.masks.n95} (~${pct}% फ़िल्ट्रेशन), ${hours} घंटे यात्रा और बाहर`;
+      }
+      if (lang === 'ta') {
+        return `${t.masks.n95} (~${pct}% வடிகட்டுதல்), ${hours} மணி பயணம் & வெளிப்புறம்`;
+      }
+      return `${t.masks.n95} (~${pct}% filtration) over ${hours}h commute & outdoors`;
     }
     case 'outdoorShift': {
       const hours = meta.shiftHours ?? 0.5;
       const factor = meta.indoorFactor ?? ENVIRONMENT_FACTORS.indoorsNoPurifier;
-      return lang === 'hi'
-        ? `${hours} घंटे बाहर (${ENVIRONMENT_FACTORS.outdoors}×) से अंदर (${factor}×) शिफ्ट`
-        : `Moving ${hours}h from outdoors (${ENVIRONMENT_FACTORS.outdoors}×) to indoors (${factor}×)`;
+      if (lang === 'hi') {
+        return `${hours} घंटे बाहर (${ENVIRONMENT_FACTORS.outdoors}×) से अंदर (${factor}×) शिफ्ट`;
+      }
+      if (lang === 'ta') {
+        return `${hours} மணி வெளிப்புறம் (${ENVIRONMENT_FACTORS.outdoors}×) இருந்து உள்ளே (${factor}×) மாற்றம்`;
+      }
+      return `Moving ${hours}h from outdoors (${ENVIRONMENT_FACTORS.outdoors}×) to indoors (${factor}×)`;
     }
     case 'cooking': {
       const fuelLabel = meta.cookingFuel ? t.cooking[meta.cookingFuel] : '';
       const added = Math.round(meta.cookingAdded ?? 0);
-      return lang === 'hi'
-        ? `एग्जॉस्ट/वेंटिलेशन ${fuelLabel} धुआं (+${added} µg/m³) को ${COOKING_HOURS} घंटे में ~50% कम करता है`
-        : `Exhaust/ventilation cuts ${fuelLabel} spike (+${added} µg/m³) by ~50% over ${COOKING_HOURS}h`;
+      if (lang === 'hi') {
+        return `एग्जॉस्ट/वेंटिलेशन ${fuelLabel} धुआं (+${added} µg/m³) को ${COOKING_HOURS} घंटे में ~50% कम करता है`;
+      }
+      if (lang === 'ta') {
+        return `காற்றோட்டம் ${fuelLabel} புகையை (+${added} µg/m³) ${COOKING_HOURS} மணியில் ~50% குறைக்கும்`;
+      }
+      return `Exhaust/ventilation cuts ${fuelLabel} spike (+${added} µg/m³) by ~50% over ${COOKING_HOURS}h`;
     }
     case 'purifier': {
       const hours = meta.purifierHours ?? 8;
       if (meta.hasPurifier) {
-        return lang === 'hi'
-          ? `${hours} घंटे की नींद में ${t.environments.indoorsWithPurifier} (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× बनाम ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×)`
-          : `${t.environments.indoorsWithPurifier} (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× vs ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×) during ${hours}h sleep`;
+        if (lang === 'hi') {
+          return `${hours} घंटे की नींद में ${t.environments.indoorsWithPurifier} (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× बनाम ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×)`;
+        }
+        if (lang === 'ta') {
+          return `${hours} மணி தூக்கத்தில் ${t.environments.indoorsWithPurifier} (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× எதிராக ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×)`;
+        }
+        return `${t.environments.indoorsWithPurifier} (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× vs ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×) during ${hours}h sleep`;
       }
-      return lang === 'hi'
-        ? `वैकल्पिक परिदृश्य: ${hours} घंटे की नींद में HEPA प्यूरिफायर (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× बनाम ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×) जोड़ने पर`
-        : `Optional scenario: adding a HEPA purifier (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× vs ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×) for ${hours}h sleep`;
+      if (lang === 'hi') {
+        return `वैकल्पिक परिदृश्य: ${hours} घंटे की नींद में HEPA प्यूरिफायर (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× बनाम ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×) जोड़ने पर`;
+      }
+      if (lang === 'ta') {
+        return `விருப்பத் தேர்வு: ${hours} மணி தூக்கத்தில் HEPA ப்யூரிஃபையர் (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× எதிராக ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×) சேர்த்தால்`;
+      }
+      return `Optional scenario: adding a HEPA purifier (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× vs ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×) for ${hours}h sleep`;
     }
     case 'commute': {
       const mode = meta.commuteMode ?? 'car';
@@ -522,13 +802,21 @@ export function formatChoiceAssumption(choice: ChoiceSaving, lang: Language): st
       const oneWay = Math.round(meta.oneWayKm ?? 0);
       const roundTrip = Math.round(meta.roundTripKm ?? 0);
       if (choice.co2Saved > 0) {
-        return lang === 'hi'
-          ? `${oneWay} किमी एक तरफ़, ${roundTrip} किमी आना-जाना: ${modeLabel} (~${CO2_PER_KM[mode]} ग्रा/किमी) से ${t.commute.metro} (~${CO2_PER_KM.metro} ग्रा/किमी) में बदलाव`
-          : `Switching ${oneWay} km each way, ${roundTrip} km round trip from ${modeLabel} (~${CO2_PER_KM[mode]}g/km) to ${t.commute.metro} (~${CO2_PER_KM.metro}g/km)`;
+        if (lang === 'hi') {
+          return `${oneWay} किमी एक तरफ़, ${roundTrip} किमी आना-जाना: ${modeLabel} (~${CO2_PER_KM[mode]} ग्रा/किमी) से ${t.commute.metro} (~${CO2_PER_KM.metro} ग्रा/किमी) में बदलाव`;
+        }
+        if (lang === 'ta') {
+          return `${oneWay} கி.மீ ஒரு வழி, ${roundTrip} கி.மீ இரு வழி: ${modeLabel} (~${CO2_PER_KM[mode]} கி/கி.மீ) இருந்து ${t.commute.metro} (~${CO2_PER_KM.metro} கி/கி.மீ)`;
+        }
+        return `Switching ${oneWay} km each way, ${roundTrip} km round trip from ${modeLabel} (~${CO2_PER_KM[mode]}g/km) to ${t.commute.metro} (~${CO2_PER_KM.metro}g/km)`;
       }
-      return lang === 'hi'
-        ? `${oneWay} किमी एक तरफ़, ${roundTrip} किमी आना-जाना: ${modeLabel} (~${CO2_PER_KM[mode]} ग्राम CO₂/किमी)`
-        : `${oneWay} km each way, ${roundTrip} km round trip via ${modeLabel} (~${CO2_PER_KM[mode]}g CO₂/km)`;
+      if (lang === 'hi') {
+        return `${oneWay} किमी एक तरफ़, ${roundTrip} किमी आना-जाना: ${modeLabel} (~${CO2_PER_KM[mode]} ग्राम CO₂/किमी)`;
+      }
+      if (lang === 'ta') {
+        return `${oneWay} கி.மீ ஒரு வழி, ${roundTrip} கி.மீ இரு வழி: ${modeLabel} (~${CO2_PER_KM[mode]} கிராம் CO₂/கி.மீ)`;
+      }
+      return `${oneWay} km each way, ${roundTrip} km round trip via ${modeLabel} (~${CO2_PER_KM[mode]}g CO₂/km)`;
     }
   }
 }

@@ -53,7 +53,7 @@ export async function fetchPlan(
     commuteDistanceKm: number;
     hasPurifier: boolean;
     cookingFuel: CookingFuel;
-    language: 'en' | 'hi';
+    language: 'en' | 'hi' | 'ta';
     computedSummary?: PlanRequest['computedSummary'];
     forecastWindow?: PlanRequest['forecastWindow'];
   },
@@ -114,7 +114,7 @@ export async function sendChatMessage(
     city: string;
     aqi: number;
     pm25: number;
-    language: 'en' | 'hi';
+    language: 'en' | 'hi' | 'ta';
     householdSummary: string;
   },
   signal?: AbortSignal,

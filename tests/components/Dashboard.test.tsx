@@ -40,7 +40,11 @@ const mockAqiData = {
       avgAqi: 210,
       avgPm25: 130,
     },
-    hourly: [],
+    hourly: [
+      { time: '2026-11-27T00:00', usAqi: 150, pm25: 55 },
+      { time: '2026-11-27T07:00', usAqi: 210, pm25: 130 },
+      { time: '2026-11-27T14:00', usAqi: 78, pm25: 25 },
+    ],
   },
 };
 
@@ -98,7 +102,10 @@ describe('Dashboard states', () => {
     expect(screen.getByText(/Scale used: US EPA AQI/i)).toBeInTheDocument();
     expect(screen.getByText(/Hazardous/i)).toBeInTheDocument();
     expect(screen.getByText('252')).toBeInTheDocument();
+    expect(screen.getByText(/Member Risk Split/i)).toBeInTheDocument();
+    expect(screen.getByText('Children')).toBeInTheDocument();
     expect(screen.getByText(/Cleanest outdoor window/i)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /24-Hour US AQI Trend/i })).toBeInTheDocument();
     expect(screen.getByText('14:00 – 16:00')).toBeInTheDocument();
     expect(screen.getByText('07:00 – 09:00')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Build My Daily Plan/i })).toBeInTheDocument();

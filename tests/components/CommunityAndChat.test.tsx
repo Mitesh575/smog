@@ -73,6 +73,7 @@ describe('CommunityCard & Chat', () => {
       expect(screen.getByText(/Plan card copied to clipboard!/i)).toBeInTheDocument(),
     );
     expect(writeTextSpy).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: /Download PNG Card/i })).toBeEnabled();
   });
 
   it('allows sending follow-up chat questions and clicking quick prompts', async () => {

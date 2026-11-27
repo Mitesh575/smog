@@ -45,7 +45,7 @@ export const planRequestSchema = z.object({
   commuteDistanceKm: z.number().min(0).max(200),
   hasPurifier: z.boolean(),
   cookingFuel: z.enum(['lpg', 'electric', 'biomass', 'piped_gas']),
-  language: z.enum(['en', 'hi']),
+  language: z.enum(['en', 'hi', 'ta']),
   computedSummary: z
     .object({
       budgetTotal: z.number().min(0).max(5000),
@@ -69,7 +69,7 @@ export const chatRequestSchema = z.object({
   city: z.string().trim().min(1).max(100),
   aqi: z.number().min(0).max(999),
   pm25: z.number().min(0).max(999),
-  language: z.enum(['en', 'hi']),
+  language: z.enum(['en', 'hi', 'ta']),
   householdSummary: z.string().trim().max(500),
 });
 
@@ -88,7 +88,7 @@ export const householdProfileSchema = z.object({
   commuteDistanceKm: z.number().min(0).max(200),
   hasPurifier: z.boolean(),
   cookingFuel: z.enum(['lpg', 'electric', 'biomass', 'piped_gas']),
-  language: z.enum(['en', 'hi']),
+  language: z.enum(['en', 'hi', 'ta']),
 });
 
 /**

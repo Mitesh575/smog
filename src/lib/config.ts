@@ -244,3 +244,23 @@ export const BUDGET_STATUS_THRESHOLDS = {
   moderateMax: 80,
   nearLimitMax: 100,
 } as const;
+
+/** Preset cities for 1-tap onboarding demos (still fetches live Open-Meteo data). */
+export const QUICK_CITIES = [
+  { name: 'Delhi', admin1: 'Delhi', country: 'India', latitude: 28.65195, longitude: 77.23149 },
+  {
+    name: 'Chennai',
+    admin1: 'Tamil Nadu',
+    country: 'India',
+    latitude: 13.08784,
+    longitude: 80.27847,
+  },
+  {
+    name: 'Mumbai',
+    admin1: 'Maharashtra',
+    country: 'India',
+    latitude: 19.07283,
+    longitude: 72.88261,
+  },
+  { name: 'Lahore', admin1: 'Punjab', country: 'Pakistan', latitude: 31.558, longitude: 74.35071 },
+] as const;

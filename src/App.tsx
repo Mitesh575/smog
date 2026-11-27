@@ -1,6 +1,6 @@
 import React, { Suspense, useMemo } from 'react';
 import { useAppContext, type ViewName } from './context/AppContext';
-import { getTranslations } from './lib/i18n';
+import { getTranslations, type Language } from './lib/i18n';
 
 const Onboarding = React.lazy(() => import('./components/Onboarding'));
 const Dashboard = React.lazy(() => import('./components/Dashboard'));
@@ -21,6 +21,12 @@ const NAV_ITEMS: ReadonlyArray<{
   { view: 'chat', icon: '💬', labelKey: 'chat' },
 ];
 
+const LANGUAGE_BUTTONS: ReadonlyArray<{ code: Language; short: string; label: string }> = [
+  { code: 'en', short: 'EN', label: 'Switch language to English' },
+  { code: 'hi', short: 'हिन्दी', label: 'Switch language to Hindi' },
+  { code: 'ta', short: 'தமிழ்', label: 'Switch language to Tamil' },
+];
+
 function LoadingFallback({ label }: { label: string }) {
   return (
     <div className="flex items-center justify-center min-h-[50vh]" role="status" aria-live="polite">
@@ -37,7 +43,7 @@ function LoadingFallback({ label }: { label: string }) {
 
 /**
  * Root application shell with semantic landmarks, skip link,
- * code-split views, language switcher, and medical disclaimer footer.
+ * code-split views, EN/HI/TA language switcher, and medical disclaimer footer.
  */
 export default function App() {
   const { state, navigate, setLanguage } = useAppContext();
@@ -76,17 +82,23 @@ export default function App() {
         <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
           <div className="max-w-xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
             <h1 className="text-lg font-bold text-gray-900">{t.appName}</h1>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setLanguage(state.preferredLanguage === 'en' ? 'hi' : 'en')}
-                className="btn-secondary !px-3 !py-1.5 text-sm"
-                aria-label={
-                  state.preferredLanguage === 'en' ? 'Switch language to Hindi' : 'Switch language to English'
-                }
-              >
-                {state.preferredLanguage === 'en' ? 'हिन्दी' : 'English'}
-              </button>
+            <div className="flex items-center gap-1" role="group" aria-label="Language switcher">
+              {LANGUAGE_BUTTONS.map((btn) => (
+                <button
+                  key={btn.code}
+                  type="button"
+                  onClick={() => setLanguage(btn.code)}
+                  aria-label={btn.label}
+                  aria-pressed={state.preferredLanguage === btn.code}
+                  className={`!px-2.5 !py-1.5 text-xs rounded-lg border font-medium min-h-[44px] min-w-[44px] transition-colors ${
+                    state.preferredLanguage === btn.code
+                      ? 'border-blue-700 bg-blue-50 text-blue-950 font-semibold'
+                      : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-100'
+                  }`}
+                >
+                  {btn.short}
+                </button>
+              ))}
               {showNav && (
                 <button
                   type="button"

@@ -48,26 +48,27 @@ CLIENT_ORIGIN=http://localhost:5173
 smog-budget/
 ├── src/
 │   ├── components/
-│   │   ├── Onboarding.tsx       # 5-step household setup with debounced city autocomplete
-│   │   ├── Dashboard.tsx        # Live US AQI, PM2.5, EPA scale legend, daily budget meter
-│   │   ├── PlanView.tsx         # Validated Gemini routines + code-computed impact badges
-│   │   ├── ImpactView.tsx       # Per-choice savings, 4-period timeline, assumptions expander
-│   │   ├── CommunityCard.tsx    # One-tap shareable/copyable neighborhood plan card
-│   │   └── Chat.tsx             # Follow-up Q&A grounded in live AQI + household profile
+│   │   ├── Onboarding.tsx          # 5-step household setup with autocomplete & 1-tap quick cities
+│   │   ├── Dashboard.tsx           # Live US AQI, PM2.5, Member Risk Split, EPA scale, budget meter
+│   │   ├── HourlyForecastChart.tsx # Pure accessible 24-hour SVG bar chart of US AQI
+│   │   ├── PlanView.tsx            # Validated Gemini routines + code-computed impact badges
+│   │   ├── ImpactView.tsx          # Per-choice savings, What-If toggles, timeline, assumptions
+│   │   ├── CommunityCard.tsx       # One-tap share/copy & downloadable PNG neighborhood card
+│   │   └── Chat.tsx                # Follow-up Q&A grounded in live AQI, budget & household
 │   ├── context/
-│   │   └── AppContext.tsx       # Global state, localStorage persistence, <html lang> sync
+│   │   └── AppContext.tsx          # Global state, validated localStorage, <html lang> sync
 │   ├── hooks/
-│   │   ├── useAqi.ts            # Live AQI fetching, 15-min refresh, AbortController cleanup
-│   │   ├── useProfile.ts        # Household profile save/reset
-│   │   ├── usePlan.ts           # Computes code impact + fetches Gemini plan
-│   │   └── useChat.ts           # Grounded follow-up chat hook
+│   │   ├── useAqi.ts               # Live AQI + 24h hourly fetch, 15-min refresh, AbortController
+│   │   ├── useProfile.ts           # Household profile save/reset
+│   │   ├── usePlan.ts              # Computes code impact + fetches Gemini plan
+│   │   └── useChat.ts              # Budget- and forecast-grounded follow-up chat hook
 │   └── lib/
-│       ├── config.ts            # Single source of truth for all constants & approximations
-│       ├── aqi.ts               # Open-Meteo Air Quality & Geocoding clients + 15-min cache
-│       ├── impact.ts            # Pure functions for budget, exposure, CO2, timeline math
-│       ├── schema.ts            # Zod schemas for Gemini JSON & proxy request validation
-│       ├── gemini.ts            # Client calls to /api/plan & /api/chat + 30-min cache
-│       └── i18n.ts              # Full English (en) & Hindi (hi) UI translations
+│       ├── config.ts               # Single source of truth for all constants & approximations
+│       ├── aqi.ts                  # Open-Meteo Air Quality & Geocoding clients + 15-min cache
+│       ├── impact.ts               # Pure functions for budget, exposure, risk split, CO2, timeline
+│       ├── schema.ts               # Zod schemas for Gemini JSON, API payloads & localStorage
+│       ├── gemini.ts               # Client calls to /api/plan & /api/chat + 30-min cache
+│       └── i18n.ts                 # Full English (en), Hindi (hi) & Tamil (ta) UI translations
 ├── server/
 │   └── index.ts                 # Express proxy: helmet CSP, CORS, rate limit, Zod, retry + fallback
 └── tests/
@@ -126,13 +127,13 @@ All assumptions are surfaced with human-readable labels (English and Hindi) insi
 
 | Brief Requirement | Implementing Feature | Primary Files |
 | --- | --- | --- |
-| **Location-tailored** | Debounced Open-Meteo city autocomplete + live `us_aqi`, `pm2_5`, and 24h hourly cleanest/peak windows (`15-min` cache) | `src/lib/aqi.ts`, `src/components/Onboarding.tsx`, `src/components/Dashboard.tsx` |
-| **Lifestyle-tailored** | 5-tap onboarding (city, adults/kids/elderly, commute mode & distance, purifier, cooking fuel, EN/HI) | `src/components/Onboarding.tsx`, `src/context/AppContext.tsx` |
+| **Location-tailored** | Debounced Open-Meteo city autocomplete, 1-tap quick cities, live `us_aqi`, `pm2_5`, 24h SVG chart & cleanest/peak windows (`15-min` cache) | `src/lib/aqi.ts`, `src/components/Onboarding.tsx`, `src/components/Dashboard.tsx`, `src/components/HourlyForecastChart.tsx` |
+| **Lifestyle-tailored** | 5-tap onboarding (city, adults/kids/elderly, commute mode & distance, purifier, cooking fuel, EN/HI/TA) + Member Risk Split | `src/components/Onboarding.tsx`, `src/components/Dashboard.tsx`, `src/context/AppContext.tsx` |
 | **Low-emission routines** | Morning/daytime/evening schedule shifts & commute alternatives with code-computed CO₂ savings | `src/lib/impact.ts`, `src/components/PlanView.tsx`, `server/index.ts` |
 | **Indoor air hacks** | Low-cost-first indoor hacks (damp mopping, door seals, kitchen exhaust) + purifier/ventilation math | `src/components/PlanView.tsx`, `server/index.ts`, `src/lib/impact.ts` |
 | **Sustainable alternatives** | Metro/bus/walk/cycle and electric cooking alternatives with CO₂ and PM2.5 comparisons | `src/lib/config.ts`, `src/lib/impact.ts`, `src/components/PlanView.tsx` |
 | **Direct impact explanation** | Per-choice savings, interactive What-If toggles, 4-period with/without-plan timeline, assumptions expander, plain-language AI summary | `src/lib/impact.ts`, `src/components/ImpactView.tsx`, `src/components/PlanView.tsx` |
-| **Safe fallbacks & disclaimers** | 1-retry Gemini validation + EN/HI static fallback plans + medical disclaimer in UI & responses | `server/index.ts`, `src/lib/schema.ts`, `src/App.tsx` |
+| **Safe fallbacks & disclaimers** | 1-retry Gemini validation + EN/HI/TA static fallback plans + medical disclaimer in UI & responses | `server/index.ts`, `src/lib/schema.ts`, `src/App.tsx` |
 
 ---
 
@@ -140,15 +141,15 @@ All assumptions are surfaced with human-readable labels (English and Hindi) insi
 
 ### Automated Tests & Coverage
 All tests run with `npm run test:coverage`:
-- **Test Suites:** 11 passed (54 tests total) covering:
-  - Impact math & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, CO₂ daily/weekly savings, optional HEPA scenario, `WhatIfChoices`, budget tiers)
+- **Test Suites:** 11 passed (56 tests total) covering:
+  - Impact math & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, Member Risk Split, CO₂ daily/weekly savings, optional HEPA scenario, `WhatIfChoices`, budget tiers)
   - Zod schema validation for valid and malformed Gemini outputs, API payloads, and `localStorage` profiles
   - Mocked `fetch` tests for Open-Meteo AQI/Geocoding, 24h hourly forecast windows, and `/api/plan` + `/api/chat` caching & error handling
   - Custom hook tests (`useAqi`, `usePlan`, `useChat`) including budget-grounded chat payloads
-  - Express server integration tests via `supertest` (400 validation, 1-retry + fallback, no-houseplants & empty-precautions rules, delimiter sanitization, 429 rate limiting)
-  - React Testing Library component flows (`Onboarding`, `Dashboard` states + forecast windows, `PlanView`, `ImpactView` + interactive What-If toggles, `CommunityCard`, `Chat`)
+  - Express server integration tests via `supertest` (400 validation, 1-retry + EN/HI/TA fallback, no-houseplants & empty-precautions rules, delimiter sanitization, 429 rate limiting)
+  - React Testing Library component flows (`Onboarding` + quick cities + Tamil, `Dashboard` states + 24h SVG chart + Member Risk Split, `PlanView`, `ImpactView` + interactive What-If toggles, `CommunityCard` + PNG export button, `Chat`)
   - `jest-axe` WCAG 2.1 AA accessibility checks
-- **Measured V8 Coverage:** `95.64%` statements / lines, `79.47%` branches, `84.88%` functions (`src/lib/` at `98.27%`, `src/components/` at `95.79%`, `src/hooks/` at `83.33%`).
+- **Measured V8 Coverage:** `94.76%` statements / lines, `79.43%` branches, `85.71%` functions (`src/lib/` at `97.33%`, `src/components/` at `93.24%`, `src/hooks/` at `83.33%`).
 - **Lint & Build:** `npm run lint` (0 errors, 0 warnings) and `npm run build` (`tsc --noEmit`, `tsc -p tsconfig.server.json --noEmit`, `vite build`) pass cleanly.
 
 ### `npm audit` Summary

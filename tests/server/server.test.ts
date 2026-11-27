@@ -88,6 +88,11 @@ describe('Express proxy server', () => {
     expect(res.status).toBe(200);
     expect(generateContentMock).toHaveBeenCalledTimes(2);
     expect(res.body).toEqual(FALLBACK_PLANS.en);
+    const fallback = await request(app)
+      .post('/api/plan')
+      .send({ ...validPlanPayload, language: 'ta', children: 1, elderly: 0 });
+    expect(fallback.status).toBe(200);
+    expect(fallback.body).toEqual(FALLBACK_PLANS.ta);
   });
 
   it('enforces no-houseplants prompt rule and clears kidElderlyPrecautions when no children/elderly', async () => {
