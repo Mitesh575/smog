@@ -22,14 +22,16 @@
 @layer components {
   .btn-primary {
     @apply inline-flex items-center justify-center rounded-lg bg-blue-700 px-6 py-3 text-white font-semibold
-           hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2
-           disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px] min-w-[44px];
+           hover:bg-blue-800 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed transition-[background-color,transform] duration-150 ease-out
+           min-h-[44px] min-w-[44px];
   }
 
   .btn-secondary {
     @apply inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-3
-           text-gray-800 font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-blue-700
-           focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors
+           text-gray-800 font-medium hover:bg-gray-100 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-blue-700
+           focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed
+           transition-[background-color,transform] duration-150 ease-out
            min-h-[44px] min-w-[44px];
   }
 

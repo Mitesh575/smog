@@ -4,7 +4,7 @@ import { useAqi } from '../hooks/useAqi';
 import { usePlan } from '../hooks/usePlan';
 import { useProfile } from '../hooks/useProfile';
 import { formatHourRange, type CityResult } from '../lib/aqi';
-import { AQI_BREAKPOINTS, AQI_SCALE_NOTE } from '../lib/config';
+import { AQI_BREAKPOINTS, AQI_SCALE_NOTE, WHO_PM25_24H_GUIDELINE } from '../lib/config';
 import { getTranslations } from '../lib/i18n';
 import {
   calculateDailyBudget,
@@ -39,6 +39,11 @@ function getProgressBarColor(percentage: number): string {
   if (percentage > 100) return '#b91c1c';
   if (percentage > 80) return '#b45309';
   return '#15803d';
+}
+
+function formatReadingTime(isoTimestamp: string): string {
+  const match = isoTimestamp.match(/T(\d{2}:\d{2})/);
+  return match ? match[1] : isoTimestamp;
 }
 
 const RISK_BADGE_STYLES: Record<'safe' | 'moderate' | 'nearLimit' | 'over', string> = {
@@ -168,34 +173,39 @@ const Dashboard = React.memo(function Dashboard() {
   return (
     <div className="space-y-4">
       <section aria-label={t.dashboard.title}>
-        <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">{t.dashboard.title}</h2>
+            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">{t.dashboard.title}</h2>
             {state.profile && (
-              <div className="flex flex-wrap items-center gap-2 mt-1">
-                <p className="text-sm text-gray-700">
+              <p className="text-sm text-gray-700 mt-0.5 flex items-center gap-1.5">
+                <span aria-hidden="true">📍</span>
+                <span>
                   {t.dashboard.location}:{' '}
-                  <span className="font-medium text-gray-900">{state.profile.city}</span>
-                </p>
-                <button
-                  type="button"
-                  className="text-xs font-semibold text-blue-700 underline hover:text-blue-900 min-h-[44px] px-2 inline-flex items-center"
-                  onClick={isChangingCity ? closeCitySwitcher : openCitySwitcher}
-                  aria-expanded={isChangingCity}
-                >
-                  {isChangingCity ? t.dashboard.cancelChangeCity : t.dashboard.changeCity}
-                </button>
-              </div>
+                  <strong className="font-semibold text-gray-900">{state.profile.city}</strong>
+                </span>
+              </p>
             )}
           </div>
-          <button
-            type="button"
-            className="btn-secondary !px-3 !py-2 text-sm"
-            onClick={refresh}
-            disabled={isLoading}
-          >
-            {t.dashboard.refresh}
-          </button>
+          <div className="flex items-center gap-2">
+            {state.profile && (
+              <button
+                type="button"
+                className="btn-secondary !px-3.5 !py-2 text-xs"
+                onClick={isChangingCity ? closeCitySwitcher : openCitySwitcher}
+                aria-expanded={isChangingCity}
+              >
+                {isChangingCity ? t.dashboard.cancelChangeCity : t.dashboard.changeCity}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn-secondary !px-3.5 !py-2 text-xs"
+              onClick={refresh}
+              disabled={isLoading}
+            >
+              {t.dashboard.refresh}
+            </button>
+          </div>
         </div>
 
         {isChangingCity && state.profile && (
@@ -215,7 +225,11 @@ const Dashboard = React.memo(function Dashboard() {
           </div>
         )}
 
-        <div className="card relative overflow-hidden" role="region" aria-label={t.dashboard.aqi}>
+        <div
+          className="card relative overflow-hidden pt-6"
+          role="region"
+          aria-label={t.dashboard.aqi}
+        >
           {isLoading && !aqiData && (
             <div className="text-center py-8" aria-live="polite">
               <div
@@ -229,26 +243,33 @@ const Dashboard = React.memo(function Dashboard() {
           {aqiData && (
             <>
               <div
-                className="absolute top-0 left-0 w-2 h-full"
+                className="absolute top-0 left-0 right-0 h-1.5"
                 style={{ backgroundColor: aqiData.category.color }}
                 aria-hidden="true"
               />
-              <div className="pl-3">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-3xl" aria-hidden="true">
-                        {aqiData.category.icon}
-                      </span>
-                      <span className="text-4xl font-bold text-gray-900">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                <div className="sm:col-span-7 flex items-center gap-3.5">
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 border"
+                    style={{
+                      backgroundColor: `${aqiData.category.color}18`,
+                      borderColor: `${aqiData.category.color}40`,
+                    }}
+                    aria-hidden="true"
+                  >
+                    {aqiData.category.icon}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <span className="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums text-gray-900 leading-none">
                         {Math.round(aqiData.usAqi)}
                       </span>
-                      <span className="text-xs font-semibold uppercase text-gray-700">
+                      <span className="text-xs font-bold uppercase tracking-wider text-gray-600">
                         {t.dashboard.aqi}
                       </span>
                     </div>
                     <span
-                      className="inline-block px-3 py-1 rounded-full text-sm font-semibold"
+                      className="inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold"
                       style={{
                         backgroundColor: aqiData.category.color,
                         color: aqiData.category.textColor,
@@ -257,23 +278,38 @@ const Dashboard = React.memo(function Dashboard() {
                       {aqiData.category.label}
                     </span>
                   </div>
-
-                  <div className="text-right">
-                    <p className="text-sm font-medium text-gray-700">{t.dashboard.pm25}</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {Math.round(aqiData.pm25)}
-                    </p>
-                    <p className="text-xs text-gray-700">{t.dashboard.ugm3}</p>
-                  </div>
                 </div>
 
-                <p className="text-xs text-gray-700 mt-3">{AQI_SCALE_NOTE}</p>
-                {isLoading && (
-                  <p className="text-xs text-blue-700 mt-1" aria-live="polite">
-                    {t.dashboard.refreshing}
-                  </p>
-                )}
+                <div className="sm:col-span-5 rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-gray-700">
+                      {t.dashboard.pm25}
+                    </p>
+                    <p className="text-[11px] text-gray-600 mt-0.5">
+                      WHO 24h: {WHO_PM25_24H_GUIDELINE} {t.dashboard.ugm3}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-3xl font-bold tabular-nums text-gray-900 leading-none">
+                      {Math.round(aqiData.pm25)}
+                    </p>
+                    <p className="text-xs font-medium text-gray-600 mt-0.5">{t.dashboard.ugm3}</p>
+                  </div>
+                </div>
               </div>
+
+              <div className="mt-4 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
+                <span>{AQI_SCALE_NOTE}</span>
+                <span>
+                  {t.dashboard.lastUpdated}: {formatReadingTime(aqiData.timestamp)}
+                </span>
+              </div>
+
+              {isLoading && (
+                <p className="text-xs text-blue-700 mt-2" aria-live="polite">
+                  {t.dashboard.refreshing}
+                </p>
+              )}
             </>
           )}
         </div>
