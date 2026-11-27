@@ -98,7 +98,7 @@ describe('Dashboard states', () => {
     expect(screen.getByText('180')).toBeInTheDocument();
     expect(screen.getByText('95')).toBeInTheDocument();
     expect(screen.getAllByText('Unhealthy').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/Delhi, India/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Delhi, India/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Scale used: US EPA AQI/i)).toBeInTheDocument();
     expect(screen.getByText(/Hazardous/i)).toBeInTheDocument();
     expect(screen.getByText('252')).toBeInTheDocument();
@@ -108,7 +108,28 @@ describe('Dashboard states', () => {
     expect(screen.getByRole('img', { name: /24-Hour US AQI Trend/i })).toBeInTheDocument();
     expect(screen.getByText('14:00 – 16:00')).toBeInTheDocument();
     expect(screen.getByText('07:00 – 09:00')).toBeInTheDocument();
+    expect(screen.getByText(/Air Clarity Comparison/i)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Outdoor Air: 95/i })).toBeInTheDocument();
+    expect(screen.getByText(/City Location Map/i)).toBeInTheDocument();
+    expect(screen.getByTitle(/City Location Map: Delhi, India/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Build My Daily Plan/i })).toBeInTheDocument();
+  });
+
+  it('toggles the CityMapCard iframe when clicking Hide Map / Show Map', async () => {
+    useAqiMock.mockReturnValue({
+      aqiData: mockAqiData,
+      isLoading: false,
+      error: null,
+      refresh: vi.fn(),
+    });
+
+    const user = userEvent.setup();
+    render(<Dashboard />);
+    expect(screen.getByTitle(/City Location Map: Delhi, India/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Hide Map/i }));
+    expect(screen.queryByTitle(/City Location Map: Delhi, India/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Show Map/i }));
+    expect(screen.getByTitle(/City Location Map: Delhi, India/i)).toBeInTheDocument();
   });
 
   it('renders loading state before AQI arrives', () => {

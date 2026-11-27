@@ -112,6 +112,14 @@ const translations = {
       peakWindow: 'Peak smog window (stay indoors)',
       avgAqiLabel: 'Avg US AQI',
       forecastNote: 'From today’s Open-Meteo 24h hourly forecast (local time).',
+      cityMapTitle: 'City Location Map',
+      showMap: 'Show Map',
+      hideMap: 'Hide Map',
+      openOsmLink: 'Open in OpenStreetMap',
+      clarityTitle: 'Air Clarity Comparison (Visual)',
+      claritySubtitle: 'Approximate particulate haze: ambient outdoor air vs. N95 / purifier protection.',
+      clarityOutdoorLabel: 'Outdoor Air',
+      clarityProtectedLabel: 'With N95 / Purifier',
     },
 
     plan: {
@@ -350,6 +358,14 @@ const translations = {
       peakWindow: 'सबसे अधिक स्मॉग समय (अंदर रहें)',
       avgAqiLabel: 'औसत US AQI',
       forecastNote: 'आज के Open-Meteo 24-घंटे के पूर्वानुमान पर आधारित (स्थानीय समय)।',
+      cityMapTitle: 'शहर का नक्शा',
+      showMap: 'नक्शा दिखाएं',
+      hideMap: 'नक्शा छिपाएं',
+      openOsmLink: 'OpenStreetMap में खोलें',
+      clarityTitle: 'हवा की स्पष्टता तुलना (दृश्य)',
+      claritySubtitle: 'लगभग कण धुंध: बाहरी हवा बनाम N95 / प्यूरिफायर सुरक्षा।',
+      clarityOutdoorLabel: 'बाहरी हवा',
+      clarityProtectedLabel: 'N95 / प्यूरिफायर के साथ',
     },
 
     plan: {
@@ -588,6 +604,14 @@ const translations = {
       peakWindow: 'அதிக மாசு நேரம் (உள்ளே இருக்கவும்)',
       avgAqiLabel: 'சராசரி US AQI',
       forecastNote: 'இன்றைய Open-Meteo 24-மணி நேர கணிப்பிலிருந்து (உள்ளூர் நேரம்).',
+      cityMapTitle: 'நகரத்தின் வரைபடம்',
+      showMap: 'வரைபடம் காட்டு',
+      hideMap: 'வரைபடம் மறை',
+      openOsmLink: 'OpenStreetMap-இல் திற',
+      clarityTitle: 'காற்றுத் தெளிவு ஒப்பீடு (காட்சி)',
+      claritySubtitle: 'தோராய புகை அளவு: வெளிப்புறக் காற்று மற்றும் N95 / ப்யூரிஃபையர் பாதுகாப்பு.',
+      clarityOutdoorLabel: 'வெளிப்புறக் காற்று',
+      clarityProtectedLabel: 'N95 / ப்யூரிஃபையருடன்',
     },
 
     plan: {

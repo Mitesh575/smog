@@ -6,6 +6,8 @@ import { AppProvider } from '../src/context/AppContext';
 import App from '../src/App';
 import Onboarding from '../src/components/Onboarding';
 import ImpactView from '../src/components/ImpactView';
+import AirClarityVisual from '../src/components/AirClarityVisual';
+import CityMapCard from '../src/components/CityMapCard';
 import { calculateImpactComparison } from '../src/lib/impact';
 
 expect.extend(toHaveNoViolations);
@@ -23,7 +25,7 @@ describe('Accessibility (WCAG 2.1 AA via jest-axe)', () => {
       expect(container.querySelector('h1')).not.toBeNull();
     });
     expect(document.documentElement.lang).toBe('en');
-    const results = await axe(container);
+    const results = await axe(container, { iframes: false });
     expect(results).toHaveNoViolations();
   });
 
@@ -33,7 +35,7 @@ describe('Accessibility (WCAG 2.1 AA via jest-axe)', () => {
         <Onboarding />
       </AppProvider>,
     );
-    const results = await axe(container);
+    const results = await axe(container, { iframes: false });
     expect(results).toHaveNoViolations();
   });
 
@@ -66,7 +68,34 @@ describe('Accessibility (WCAG 2.1 AA via jest-axe)', () => {
     expect(impact.totalSaved).toBeGreaterThan(0);
 
     const { container } = render(<ImpactWrapper />);
-    const results = await axe(container);
+    const results = await axe(container, { iframes: false });
+    expect(results).toHaveNoViolations();
+  });
+
+  it('AirClarityVisual and CityMapCard have zero axe violations', async () => {
+    const { container } = render(
+      <div>
+        <AirClarityVisual
+          pm25={120}
+          hasPurifier={false}
+          accentColor="#ff0000"
+          title="Air Clarity Comparison"
+          subtitle="Approximate haze"
+          outdoorLabel="Outdoor Air"
+          protectedLabel="With N95 / Purifier"
+        />
+        <CityMapCard
+          city="Chennai, India"
+          latitude={13.08}
+          longitude={80.27}
+          title="City Location Map"
+          showLabel="Show Map"
+          hideLabel="Hide Map"
+          externalLabel="Open in OpenStreetMap"
+        />
+      </div>,
+    );
+    const results = await axe(container, { iframes: false });
     expect(results).toHaveNoViolations();
   });
 });

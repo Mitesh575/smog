@@ -49,8 +49,10 @@ smog-budget/
 ├── src/
 │   ├── components/
 │   │   ├── Onboarding.tsx          # 5-step household setup with autocomplete & 1-tap quick cities
-│   │   ├── Dashboard.tsx           # Live US AQI, PM2.5, Member Risk Split, EPA scale, budget meter
+│   │   ├── Dashboard.tsx           # Live US AQI, PM2.5, Member Risk Split, visuals, budget meter
 │   │   ├── HourlyForecastChart.tsx # Pure accessible 24-hour SVG bar chart of US AQI
+│   │   ├── AirClarityVisual.tsx    # Pure SVG atmospheric haze comparison (outdoor vs protected)
+│   │   ├── CityMapCard.tsx         # Collapsible OpenStreetMap pin card for selected coordinates
 │   │   ├── PlanView.tsx            # Validated Gemini routines + code-computed impact badges
 │   │   ├── ImpactView.tsx          # Per-choice savings, What-If toggles, timeline, assumptions
 │   │   ├── CommunityCard.tsx       # One-tap share/copy & downloadable PNG neighborhood card
@@ -141,15 +143,15 @@ All assumptions are surfaced with human-readable labels (English and Hindi) insi
 
 ### Automated Tests & Coverage
 All tests run with `npm run test:coverage`:
-- **Test Suites:** 11 passed (56 tests total) covering:
+- **Test Suites:** 11 passed (58 tests total) covering:
   - Impact math & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, Member Risk Split, CO₂ daily/weekly savings, optional HEPA scenario, `WhatIfChoices`, budget tiers)
   - Zod schema validation for valid and malformed Gemini outputs, API payloads, and `localStorage` profiles
   - Mocked `fetch` tests for Open-Meteo AQI/Geocoding, 24h hourly forecast windows, and `/api/plan` + `/api/chat` caching & error handling
   - Custom hook tests (`useAqi`, `usePlan`, `useChat`) including budget-grounded chat payloads
   - Express server integration tests via `supertest` (400 validation, 1-retry + EN/HI/TA fallback, no-houseplants & empty-precautions rules, delimiter sanitization, 429 rate limiting)
-  - React Testing Library component flows (`Onboarding` + quick cities + Tamil, `Dashboard` states + 24h SVG chart + Member Risk Split, `PlanView`, `ImpactView` + interactive What-If toggles, `CommunityCard` + PNG export button, `Chat`)
+  - React Testing Library component flows (`Onboarding` + quick cities + Tamil, `Dashboard` states + 24h SVG chart + `AirClarityVisual` + `CityMapCard` + Member Risk Split, `PlanView`, `ImpactView` + interactive What-If toggles, `CommunityCard` + PNG export button, `Chat`)
   - `jest-axe` WCAG 2.1 AA accessibility checks
-- **Measured V8 Coverage:** `94.76%` statements / lines, `79.43%` branches, `85.71%` functions (`src/lib/` at `97.33%`, `src/components/` at `93.24%`, `src/hooks/` at `83.33%`).
+- **Measured V8 Coverage:** `95.03%` statements / lines, `79.57%` branches, `86.59%` functions (`src/lib/` at `97.37%`, `src/components/` at `94.03%`, `src/hooks/` at `83.33%`).
 - **Lint & Build:** `npm run lint` (0 errors, 0 warnings) and `npm run build` (`tsc --noEmit`, `tsc -p tsconfig.server.json --noEmit`, `vite build`) pass cleanly.
 
 ### `npm audit` Summary

@@ -11,6 +11,8 @@ import {
   calculateMemberRiskSplit,
   getBudgetStatusKey,
 } from '../lib/impact';
+import AirClarityVisual from './AirClarityVisual';
+import CityMapCard from './CityMapCard';
 import HourlyForecastChart from './HourlyForecastChart';
 
 function getLocalizedBudgetStatus(
@@ -306,6 +308,30 @@ const Dashboard = React.memo(function Dashboard() {
         <div className="card bg-red-50 border-red-300" role="alert">
           <p className="text-red-800 text-sm font-medium">{state.error}</p>
         </div>
+      )}
+
+      {state.profile && aqiData && (
+        <AirClarityVisual
+          pm25={aqiData.pm25}
+          hasPurifier={state.profile.hasPurifier}
+          accentColor={aqiData.category.color}
+          title={t.dashboard.clarityTitle}
+          subtitle={t.dashboard.claritySubtitle}
+          outdoorLabel={t.dashboard.clarityOutdoorLabel}
+          protectedLabel={t.dashboard.clarityProtectedLabel}
+        />
+      )}
+
+      {state.profile && (
+        <CityMapCard
+          city={state.profile.city}
+          latitude={state.profile.latitude}
+          longitude={state.profile.longitude}
+          title={t.dashboard.cityMapTitle}
+          showLabel={t.dashboard.showMap}
+          hideLabel={t.dashboard.hideMap}
+          externalLabel={t.dashboard.openOsmLink}
+        />
       )}
 
       <section className="card" aria-label={t.dashboard.scaleReferenceTitle}>

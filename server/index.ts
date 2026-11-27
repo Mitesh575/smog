@@ -372,6 +372,7 @@ export function createApp(options: ServerOptions = {}): Express {
             'https://air-quality-api.open-meteo.com',
             'https://geocoding-api.open-meteo.com',
           ],
+          frameSrc: ["'self'", 'https://www.openstreetmap.org'],
         },
       },
     }),
