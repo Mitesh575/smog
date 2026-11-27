@@ -129,6 +129,24 @@ const Dashboard = React.memo(function Dashboard() {
     [budgetUsed, t],
   );
 
+  const citySwitcherCard =
+    isChangingCity && state.profile ? (
+      <div
+        className="card mb-4 border-blue-300 bg-blue-50/40"
+        role="region"
+        aria-label={t.dashboard.changeCity}
+      >
+        <CityPicker
+          value={cityDraft}
+          hasCoordinates={false}
+          t={t}
+          autoFocus
+          onTextChange={setCityDraft}
+          onSelectCity={handleCitySwitch}
+        />
+      </div>
+    ) : null;
+
   if (error && !aqiData) {
     return (
       <div className="space-y-4">
@@ -150,22 +168,7 @@ const Dashboard = React.memo(function Dashboard() {
             )}
           </div>
         </div>
-        {isChangingCity && state.profile && (
-          <div
-            className="card border-blue-300 bg-blue-50/40"
-            role="region"
-            aria-label={t.dashboard.changeCity}
-          >
-            <CityPicker
-              value={cityDraft}
-              hasCoordinates={false}
-              t={t}
-              autoFocus
-              onTextChange={setCityDraft}
-              onSelectCity={handleCitySwitch}
-            />
-          </div>
-        )}
+        {citySwitcherCard}
       </div>
     );
   }
@@ -208,22 +211,7 @@ const Dashboard = React.memo(function Dashboard() {
           </div>
         </div>
 
-        {isChangingCity && state.profile && (
-          <div
-            className="card mb-4 border-blue-300 bg-blue-50/40"
-            role="region"
-            aria-label={t.dashboard.changeCity}
-          >
-            <CityPicker
-              value={cityDraft}
-              hasCoordinates={false}
-              t={t}
-              autoFocus
-              onTextChange={setCityDraft}
-              onSelectCity={handleCitySwitch}
-            />
-          </div>
-        )}
+        {citySwitcherCard}
 
         <div
           className="card relative overflow-hidden pt-6"

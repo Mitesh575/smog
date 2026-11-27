@@ -145,7 +145,7 @@ All assumptions are surfaced with human-readable labels (English and Hindi) insi
 
 ### Automated Tests & Coverage
 All tests run with `npm run test:coverage`:
-- **Test Suites:** 11 passed (61 tests total) covering:
+- **Test Suites:** 11 passed (62 tests total) covering:
   - Impact math & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, Member Risk Split, CO₂ daily/weekly savings, optional HEPA scenario, `WhatIfChoices`, budget tiers)
   - Zod schema validation for valid and malformed Gemini outputs, API payloads, and `localStorage` profiles
   - Mocked `fetch` tests for Open-Meteo AQI/Geocoding, 24h hourly forecast windows, and `/api/plan` + `/api/chat` caching & error handling
@@ -153,13 +153,12 @@ All tests run with `npm run test:coverage`:
   - Express server integration tests via `supertest` (400 validation, 1-retry + EN/HI/TA fallback, no-houseplants & empty-precautions rules, delimiter sanitization, 429 rate limiting)
   - React Testing Library component flows (`Onboarding` + quick cities + Tamil, `Dashboard` states + 24h SVG chart + `AirClarityVisual` + `CityMapCard` + Member Risk Split, `PlanView`, `ImpactView` + interactive What-If toggles, `CommunityCard` + PNG export button, `Chat`)
   - `jest-axe` WCAG 2.1 AA accessibility checks
-- **Measured V8 Coverage:** `95.37%` statements / lines, `79.33%` branches, `87%` functions (`src/lib/` at `97.54%`, `src/components/` at `94.53%`, `src/hooks/` at `83.33%`).
+- **Measured V8 Coverage:** `96.35%` statements / lines, `79.21%` branches, `88.11%` functions (`src/lib/` at `97.54%`, `src/components/` at `96.91%`, `src/hooks/` at `83.33%`).
 - **Lint & Build:** `npm run lint` (0 errors, 0 warnings) and `npm run build` (`tsc --noEmit`, `tsc -p tsconfig.server.json --noEmit`, `vite build`) pass cleanly.
 
 ### `npm audit` Summary
-Running `npm audit` reported **11 vulnerabilities (6 moderate, 2 high, 3 critical)**:
-- **Dev/test tooling (`vitest`, `@vitest/coverage-v8`, `@vitest/mocker`, `vite`, `vite-node`, `esbuild`, `tinypool`, `glob`, `minimatch`):** present in development/test dependencies only, not shipped in the production runtime bundle.
-- **Runtime dependency (`zod <4.6.6`, installed `3.23.8`):** flagged for high-severity memory exhaustion on oversized constrained collections (`GHSA-mrhx-c7xc-m3w5`); mitigated in this app by strict `10kb` Express body size limits (`express.json({ limit: '10kb' })`), bounded string `.max()` lengths, and bounded array/number constraints. Upgrading to `zod@4.x` via `npm audit fix --force` is a breaking major-version upgrade and can be planned separately.
+- **Production runtime (`npm audit --omit=dev`):** **0 vulnerabilities** (`zod` upgraded to `^4.6.7`).
+- **Dev/test tooling (`npm audit`):** Reports **10 vulnerabilities (6 moderate, 1 high, 3 critical)** inside development-only packages (`vitest`, `@vitest/coverage-v8`, `vite`, `esbuild`, `glob`, `minimatch`), which are not shipped in the production runtime bundle.
 
 ---
 
