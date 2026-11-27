@@ -8,10 +8,10 @@
  * for any specific location, device, or individual.
  */
 
-/** WHO 24-hour guideline for PM2.5 in ug/m3. */
+/** WHO 24-hour guideline for PM2.5 in µg/m³. */
 export const WHO_PM25_24H_GUIDELINE = 15;
 
-/** Base daily exposure budget in ug*h/m3 (WHO guideline x 24 hours). */
+/** Base daily exposure budget in µg·h/m³ (WHO guideline × 24 hours). */
 export const BASE_DAILY_BUDGET = WHO_PM25_24H_GUIDELINE * 24; // 360
 
 /**
@@ -35,7 +35,7 @@ export const BUDGET_ADJUSTMENTS = {
 export const ENVIRONMENT_FACTORS = {
   /** Direct outdoor exposure (approximation: 1.0x) */
   outdoors: 1.0,
-  /** Inside a vehicle with closed windows (approximation: ~0.6x) */
+  /** Inside a closed car cabin (approximation: ~0.6x) */
   vehicle: 0.6,
   /** Indoors without an air purifier (approximation: ~0.7x) */
   indoorsNoPurifier: 0.7,
@@ -47,7 +47,7 @@ export type EnvironmentType = keyof typeof ENVIRONMENT_FACTORS;
 
 /**
  * Mask filtration efficiency (fraction of PM2.5 filtered out).
- * Applied only to outdoor exposure. Values are approximations, not measurements.
+ * Applied to outdoor and commute exposure. Values are approximations, not measurements.
  */
 export const MASK_FILTRATION = {
   none: 0,
@@ -64,6 +64,21 @@ export type MaskType = keyof typeof MASK_FILTRATION;
 export type CommuteMode = 'walk' | 'cycle' | 'metro' | 'bus' | 'twoWheeler' | 'car' | 'auto';
 
 /**
+ * Environment exposure mapping per commute mode.
+ * Open/public modes use the outdoor factor (1.0); only closed car uses vehicle (0.6).
+ * Values are approximations, not measurements.
+ */
+export const COMMUTE_ENVIRONMENT: Record<CommuteMode, EnvironmentType> = {
+  walk: 'outdoors',
+  cycle: 'outdoors',
+  twoWheeler: 'outdoors',
+  auto: 'outdoors',
+  bus: 'outdoors',
+  metro: 'outdoors',
+  car: 'vehicle',
+} as const;
+
+/**
  * CO2 emissions per passenger-km by transport mode (grams CO2/km).
  * City-average approximations, not exact vehicle measurements.
  */
@@ -77,13 +92,19 @@ export const CO2_PER_KM: Record<CommuteMode, number> = {
   car: 150,
 } as const;
 
+/** Commute days per week used for weekly CO2 savings (approximation). */
+export const COMMUTE_DAYS_PER_WEEK = 5;
+
+/** Days per week used for weekly exposure savings (approximation). */
+export const DAYS_PER_WEEK = 7;
+
 /**
  * Supported cooking fuels.
  */
 export type CookingFuel = 'electric' | 'piped_gas' | 'lpg' | 'biomass';
 
 /**
- * Indoor PM2.5 contribution from cooking fuels (additional ug/m3, approximation).
+ * Indoor PM2.5 contribution from cooking fuels (additional µg/m³, approximation).
  * Added on top of ambient indoor concentration during cooking hours.
  */
 export const COOKING_PM25_ADDITION: Record<CookingFuel, number> = {
@@ -99,20 +120,15 @@ export const COOKING_HOURS = 2;
 /** Fraction of cooking PM2.5 retained when kitchen ventilation/exhaust is improved (approximation). */
 export const COOKING_VENTILATION_REDUCTION_FACTOR = 0.5;
 
-/** Hours shifted indoors under the recommended plan when AQI is elevated (approximation). */
+/** Hours shifted indoors under the recommended plan (approximation). */
 export const OUTDOOR_TIME_REDUCTION_HOURS = 0.5;
 
 /** Minimum outdoor activity hours retained in the optimized schedule. */
 export const MIN_OUTDOOR_OTHER_HOURS = 0.5;
 
 /**
- * AQI threshold above which purifier / extra indoor precautions yield higher savings.
- */
-export const ELEVATED_AQI_THRESHOLD = 100;
-
-/**
  * US EPA AQI breakpoints with labels, accessible badge colors, and accessible text colors on white.
- * Badge colors + badgeTextColor and textOnWhite all meet WCAG 2.1 AA (>= 4.5:1) contrast.
+ * Badge colors + textColor and textOnWhite all meet WCAG 2.1 AA (>= 4.5:1) contrast.
  */
 export const AQI_BREAKPOINTS = [
   {

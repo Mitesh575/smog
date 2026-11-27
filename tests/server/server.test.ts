@@ -90,6 +90,32 @@ describe('Express proxy server', () => {
     expect(res.body).toEqual(FALLBACK_PLANS.en);
   });
 
+  it('enforces no-houseplants prompt rule and clears kidElderlyPrecautions when no children/elderly', async () => {
+    generateContentMock.mockResolvedValueOnce({
+      response: {
+        text: () =>
+          JSON.stringify({
+            ...validGeminiPlan,
+            kidElderlyPrecautions: [{ action: 'Should be cleared', why: 'Test', effort: 'low' }],
+          }),
+      },
+    });
+
+    const app = createApp();
+    const res = await request(app)
+      .post('/api/plan')
+      .send({ ...validPlanPayload, children: 0, elderly: 0 });
+
+    expect(res.status).toBe(200);
+    expect(res.body.kidElderlyPrecautions).toEqual([]);
+
+    const systemInstruction = generateContentMock.mock.calls[0][0].systemInstruction.parts[0]
+      .text as string;
+    expect(systemInstruction).toContain('NEVER recommend houseplants');
+    expect(systemInstruction).toContain('µg·h/m³');
+    expect(systemInstruction).toContain('MUST be an empty array []');
+  });
+
   it('validates /api/chat and sanitizes prompt-injection delimiters', async () => {
     generateContentMock.mockResolvedValueOnce({
       response: { text: () => JSON.stringify({ message: 'Wear an N95 mask.' }) },

@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { calculateImpactComparison } from '../../src/lib/impact';
 
-const mockImpact = calculateImpactComparison(150, 1, 0, 'car', 10, false, 'lpg');
+const mockImpact = calculateImpactComparison(150.4, 1, 0, 'car', 10, false, 'lpg');
 const mockPlan = {
   morning: [{ action: 'Wear N95 outdoors', why: 'Blocks fine particles', effort: 'low' as const }],
   daytime: [{ action: 'Keep windows closed', why: 'Slows smog entry', effort: 'low' as const }],
@@ -34,7 +34,7 @@ vi.mock('../../src/context/AppContext', () => ({
       },
       aqiData: {
         usAqi: 200,
-        pm25: 150,
+        pm25: 150.4,
         timestamp: '2026-11-27T10:00',
         category: {
           label: 'Unhealthy',
@@ -66,26 +66,34 @@ import PlanView from '../../src/components/PlanView';
 import ImpactView from '../../src/components/ImpactView';
 
 describe('PlanView & ImpactView', () => {
-  it('renders plan sections, direct impact badges, and disclaimer', () => {
+  it('renders plan sections, direct impact badges, optional HEPA badge, and disclaimer', () => {
     render(<PlanView />);
     expect(screen.getByText(/Wear N95 outdoors/i)).toBeInTheDocument();
     expect(screen.getByText(/Your plan lowers exposure significantly/i)).toBeInTheDocument();
     expect(screen.getByText(/Not medical advice/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Estimated direct impact/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Optional scenario: −481 µg·h\/m³/i)).toBeInTheDocument();
   });
 
-  it('renders per-choice savings, timeline, and expandable approximations', async () => {
+  it('renders daily & weekly savings, moved-indoors row, and human-readable assumptions', async () => {
     const user = userEvent.setup();
     render(<ImpactView />);
 
     expect(screen.getByText(/Per-Choice Savings/i)).toBeInTheDocument();
     expect(screen.getByText(/With \/ Without Plan Timeline/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/Your day without changes/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(/Your day with this plan/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/per week \(7 days\)/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/per week \(5 commute days\)/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/10 km each way, 20 km round trip/i)).toBeInTheDocument();
+    expect(screen.getByText(/Moved indoors \(instead of outdoors\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Optional scenario \(if added\)/i)).toBeInTheDocument();
+    expect(screen.queryByText(/sealed/i)).not.toBeInTheDocument();
 
     const expander = screen.getByRole('button', { name: /View Calculation Assumptions/i });
     await user.click(expander);
-    expect(screen.getByText(/population-average approximations/i)).toBeInTheDocument();
-    expect(screen.getByText(/indoorsWithPurifier/i)).toBeInTheDocument();
+    expect(screen.getByText(/Indoors with HEPA air purifier/i)).toBeInTheDocument();
+    expect(screen.getByText(/Two-wheeler/i)).toBeInTheDocument();
+    expect(screen.getByText(/Piped Natural Gas/i)).toBeInTheDocument();
+    expect(screen.queryByText(/indoorsWithPurifier/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/piped_gas/)).not.toBeInTheDocument();
   });
 });

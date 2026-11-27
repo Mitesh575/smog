@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { usePlan } from '../hooks/usePlan';
-import { getTranslations } from '../lib/i18n';
+import { formatChoiceAssumption, getTranslations, type Language } from '../lib/i18n';
 import type { ChoiceSaving } from '../lib/impact';
 import type { DailyPlan, EffortLevel, PlanItem } from '../lib/schema';
 
@@ -22,11 +22,13 @@ const PlanSection = React.memo(function PlanSection({
   title,
   items,
   directImpact,
+  lang,
   t,
 }: {
   title: string;
   items: PlanItem[];
   directImpact?: ChoiceSaving;
+  lang: Language;
   t: ReturnType<typeof getTranslations>;
 }) {
   if (items.length === 0) return null;
@@ -35,8 +37,10 @@ const PlanSection = React.memo(function PlanSection({
     directImpact && directImpact.exposureSaved > 0
       ? `−${Math.round(directImpact.exposureSaved)} µg·h/m³`
       : directImpact && directImpact.co2Saved > 0
-        ? `−${directImpact.co2Saved} g CO₂`
+        ? `−${Math.round(directImpact.co2Saved)} g CO₂`
         : null;
+
+  const assumptionText = directImpact ? formatChoiceAssumption(directImpact, lang) : null;
 
   return (
     <section className="card" aria-label={title}>
@@ -44,14 +48,16 @@ const PlanSection = React.memo(function PlanSection({
         <h3 className="text-lg font-bold text-gray-900">{title}</h3>
         {impactLabel && (
           <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-blue-900">
-            {t.plan.directImpactLabel}: {impactLabel}
+            {directImpact?.isOptionalScenario
+              ? `${t.plan.optionalScenarioBadge}: ${impactLabel}`
+              : `${t.plan.directImpactLabel}: ${impactLabel}`}
           </span>
         )}
       </div>
 
-      {directImpact && (
+      {assumptionText && (
         <p className="text-xs text-gray-700 bg-gray-50 rounded p-2 mb-3">
-          {directImpact.assumption} ({t.common.approximation})
+          {assumptionText} ({t.common.approximation})
         </p>
       )}
 
@@ -79,7 +85,8 @@ const PlanSection = React.memo(function PlanSection({
 const PlanView = React.memo(function PlanView() {
   const { state, navigate } = useAppContext();
   const { generatePlan, isGenerating } = usePlan();
-  const t = useMemo(() => getTranslations(state.preferredLanguage), [state.preferredLanguage]);
+  const lang = state.preferredLanguage;
+  const t = useMemo(() => getTranslations(lang), [lang]);
   const plan: DailyPlan | null = state.plan;
   const impact = state.impact;
 
@@ -152,7 +159,14 @@ const PlanView = React.memo(function PlanView() {
       )}
 
       {sections.map(({ key, title, items, directImpact }) => (
-        <PlanSection key={key} title={title} items={items} directImpact={directImpact} t={t} />
+        <PlanSection
+          key={key}
+          title={title}
+          items={items}
+          directImpact={directImpact}
+          lang={lang}
+          t={t}
+        />
       ))}
 
       <p className="text-xs text-gray-800 bg-gray-100 border border-gray-200 p-3 rounded-lg">

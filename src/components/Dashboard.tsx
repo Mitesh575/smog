@@ -45,7 +45,7 @@ const Dashboard = React.memo(function Dashboard() {
 
   const budget = useMemo(() => {
     if (!state.profile) return 0;
-    return calculateDailyBudget(state.profile.children, state.profile.elderly);
+    return Math.round(calculateDailyBudget(state.profile.children, state.profile.elderly));
   }, [state.profile]);
 
   const budgetUsed = useMemo(() => {
@@ -59,7 +59,7 @@ const Dashboard = React.memo(function Dashboard() {
       state.profile.hasPurifier,
       state.profile.cookingFuel,
     );
-    return impact.budgetUsedWithout;
+    return Math.round(impact.budgetUsedWithout);
   }, [state.profile, aqiData]);
 
   const budgetStatusText = useMemo(
@@ -125,7 +125,9 @@ const Dashboard = React.memo(function Dashboard() {
                       <span className="text-3xl" aria-hidden="true">
                         {aqiData.category.icon}
                       </span>
-                      <span className="text-4xl font-bold text-gray-900">{aqiData.usAqi}</span>
+                      <span className="text-4xl font-bold text-gray-900">
+                        {Math.round(aqiData.usAqi)}
+                      </span>
                       <span className="text-xs font-semibold uppercase text-gray-700">
                         {t.dashboard.aqi}
                       </span>
@@ -143,7 +145,9 @@ const Dashboard = React.memo(function Dashboard() {
 
                   <div className="text-right">
                     <p className="text-sm font-medium text-gray-700">{t.dashboard.pm25}</p>
-                    <p className="text-2xl font-bold text-gray-900">{aqiData.pm25}</p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {Math.round(aqiData.pm25)}
+                    </p>
                     <p className="text-xs text-gray-700">{t.dashboard.ugm3}</p>
                   </div>
                 </div>
@@ -165,7 +169,7 @@ const Dashboard = React.memo(function Dashboard() {
           <div className="card">
             <h3 className="text-lg font-bold text-gray-900 mb-2">{t.dashboard.budget}</h3>
             <div className="flex items-baseline justify-between mb-2">
-              <span className="text-3xl font-bold text-gray-900">{Math.round(budget)}</span>
+              <span className="text-3xl font-bold text-gray-900">{budget}</span>
               <span className="text-sm font-medium text-gray-700">{t.dashboard.budgetUnit}</span>
             </div>
             <div

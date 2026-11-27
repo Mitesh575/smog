@@ -15,19 +15,21 @@ const CommunityCard = React.memo(function CommunityCard() {
 
     const budgetLines = state.impact
       ? [
-          `📉 Without plan: ${state.impact.budgetUsedWithout}% of daily budget`,
-          `✅ With plan: ${state.impact.budgetUsedWith}% of daily budget`,
-          `🛡️ Estimated exposure saved: ~${Math.round(state.impact.totalSaved)} µg·h/m³`,
+          `📉 ${t.impact.withoutPlan}: ${Math.round(state.impact.budgetUsedWithout)}%`,
+          `✅ ${t.impact.withPlan}: ${Math.round(state.impact.budgetUsedWith)}%`,
+          `🛡️ ${t.impact.saved}: ~${Math.round(state.impact.totalSaved)} µg·h/m³ (${t.impact.dailyLabel}) / ~${Math.round(state.impact.weeklySaved)} µg·h/m³ (${t.impact.weeklyExposureLabel})`,
           ...(state.impact.co2Saved > 0
-            ? [`🌱 Estimated CO₂ saved: ~${state.impact.co2Saved} g/day`]
+            ? [
+                `🌱 ${t.impact.co2Saved}: ~${Math.round(state.impact.co2Saved)} ${t.impact.grams} (${t.impact.dailyLabel}) / ~${Math.round(state.impact.weeklyCo2Saved)} ${t.impact.grams} (${t.impact.weeklyCo2Label})`,
+              ]
             : []),
         ]
-      : ['📋 Open Smog Budget to build your daily exposure plan.'];
+      : [t.impact.noData];
 
     return [
       `🌫️ ${t.appName} — ${state.profile.city}`,
-      `📊 US AQI: ${state.aqiData.usAqi} (${state.aqiData.category.label})`,
-      `💨 PM2.5: ${state.aqiData.pm25} µg/m³`,
+      `📊 US AQI: ${Math.round(state.aqiData.usAqi)} (${state.aqiData.category.label})`,
+      `💨 PM2.5: ${Math.round(state.aqiData.pm25)} µg/m³`,
       ...budgetLines,
       '',
       `⚠️ ${t.common.disclaimer}`,

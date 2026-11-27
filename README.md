@@ -101,20 +101,24 @@ Defined in `calculateDailyBudget` ([`src/lib/impact.ts`](src/lib/impact.ts)) usi
   - Elderly present (`elderly > 0`): `360 × 0.75 = 270 µg·h/m³`
   - Both children and elderly present: `360 × 0.60 = 216 µg·h/m³`
 
-### 2. Segment Exposure & Mask Savings
-`Exposure (µg·h/m³) = ((PM2.5 × environment_factor) + cooking_addition) × hours × (1 - outdoor_mask_filtration)`
+### 2. Segment Exposure, Commute Factors & Mask Savings
+`Exposure (µg·h/m³) = ((PM2.5 × environment_factor) + cooking_addition) × hours × (1 - mask_filtration)`
 
 | Factor Category | Key | Approximation |
 | --- | --- | --- |
-| Environment | `outdoors` | `1.0×` outdoor PM2.5 |
-| Environment | `vehicle` | `~0.6×` outdoor PM2.5 |
+| Environment | `outdoors` (includes `walk`, `cycle`, `twoWheeler`, `auto`, `bus`, `metro` commutes) | `1.0×` outdoor PM2.5 |
+| Environment | `vehicle` (closed `car` cabin only) | `~0.6×` outdoor PM2.5 |
 | Environment | `indoorsNoPurifier` | `~0.7×` outdoor PM2.5 |
 | Environment | `indoorsWithPurifier` | `~0.3×` outdoor PM2.5 |
-| Mask filtration (outdoors only) | `n95` / `surgical` / `cloth` / `none` | `~90%` / `~50%` / `~30%` / `0%` |
+| Mask filtration (commute & outdoors only) | `n95` / `surgical` / `cloth` / `none` | `~90%` / `~50%` / `~30%` / `0%` |
 | Cooking PM2.5 addition (`2h`) | `electric` / `piped_gas` / `lpg` / `biomass` | `+0` / `+~5` / `+~10` / `+~80 µg/m³` |
 | Commute CO₂ (`g/passenger-km`) | `walk` / `cycle` / `metro` / `bus` / `twoWheeler` / `auto` / `car` | `0` / `0` / `~20` / `~50` / `~60` / `~80` / `~150` |
 
-All assumptions are surfaced directly inside the **Assumptions** expander in `ImpactView` and on recommendation badges in `PlanView`. Gemini **never invents numbers**—it only explains the code-computed figures in plain language.
+- **Daily & Weekly Savings:** Daily exposure savings scale by `7 days/week`; daily round-trip CO₂ commute savings (`each way × 2`) scale by `5 commute days/week`.
+- **Optional HEPA Purifier Scenario:** Households without an air purifier see the HEPA purifier listed as an optional scenario with its potential sleep-hours saving (never `0`).
+- **Moved Indoors Row:** The `0.5h` shifted from outdoors to indoors is shown as its own explicit timeline/breakdown row rather than merged into other indoor hours.
+
+All assumptions are surfaced with human-readable labels (English and Hindi) inside the **Assumptions** expander in `ImpactView` and on recommendation badges in `PlanView`. Gemini **never invents numbers**—it only explains the code-computed figures in plain language, never recommends houseplants, and returns empty `kidElderlyPrecautions` when no children or elderly are in the household.
 
 ---
 
@@ -136,14 +140,14 @@ All assumptions are surfaced directly inside the **Assumptions** expander in `Im
 
 ### Automated Tests & Coverage
 All tests run with `npm run test:coverage`:
-- **Test Suites:** 10 passed (60 tests total) covering:
-  - Impact math & edge cases (`PM2.5 = 0`, negative values, masks indoors vs outdoors, CO₂ savings, budget tiers)
+- **Test Suites:** 10 passed (48 tests total) covering:
+  - Impact math & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, CO₂ daily/weekly savings, optional HEPA scenario, budget tiers)
   - Zod schema validation for valid and malformed Gemini outputs & API payloads
   - Mocked `fetch` tests for Open-Meteo AQI/Geocoding and `/api/plan` + `/api/chat` caching & error handling
-  - Express server integration tests via `supertest` (400 validation, 1-retry + fallback, delimiter sanitization, 429 rate limiting)
+  - Express server integration tests via `supertest` (400 validation, 1-retry + fallback, no-houseplants & empty-precautions rules, delimiter sanitization, 429 rate limiting)
   - React Testing Library component flows (`Onboarding`, `Dashboard` states, `PlanView`, `ImpactView`, `CommunityCard`, `Chat`)
   - `jest-axe` WCAG 2.1 AA accessibility checks
-- **Measured V8 Coverage:** `88.68%` statements / lines, `81.19%` branches, `81.42%` functions (`src/lib/` at `98.33%`, `src/components/` at `95.17%`).
+- **Measured V8 Coverage:** `89.25%` statements / lines, `74.77%` branches, `81.94%` functions (`src/lib/` at `97.76%`, `src/components/` at `95.28%`).
 - **Lint & Build:** `npm run lint` (0 errors, 0 warnings) and `npm run build` (`tsc --noEmit`, `tsc -p tsconfig.server.json --noEmit`, `vite build`) pass cleanly.
 
 ### `npm audit` Summary

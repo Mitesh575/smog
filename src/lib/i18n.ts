@@ -1,3 +1,6 @@
+import { CO2_PER_KM, COOKING_HOURS, ENVIRONMENT_FACTORS } from './config';
+import type { ChoiceSaving } from './impact';
+
 const translations = {
   en: {
     appName: 'Smog Budget',
@@ -47,6 +50,33 @@ const translations = {
       piped_gas: 'Piped Natural Gas',
     },
 
+    environments: {
+      outdoors: 'Outdoors (direct ambient air)',
+      vehicle: 'Inside a closed car',
+      indoorsNoPurifier: 'Indoors without air purifier',
+      indoorsWithPurifier: 'Indoors with HEPA air purifier',
+    },
+
+    masks: {
+      none: 'No mask',
+      cloth: 'Cloth mask',
+      surgical: 'Surgical mask',
+      n95: 'N95 respirator',
+    },
+
+    activities: {
+      sleep: 'Sleep',
+      commute: 'Commute',
+      commuteMasked: 'Commute (with N95 mask)',
+      outdoorActivities: 'Outdoor activities',
+      outdoorActivitiesMasked: 'Outdoor activities (with N95 mask)',
+      movedIndoors: 'Moved indoors (instead of outdoors)',
+      workIndoors: 'Work or school (indoors)',
+      cooking: 'Cooking',
+      cookingVentilated: 'Cooking (with exhaust or ventilation)',
+      homeOther: 'Home (other indoor hours)',
+    },
+
     dashboard: {
       title: 'Air Quality Now',
       aqi: 'US AQI',
@@ -55,7 +85,8 @@ const translations = {
       scale: 'Scale used: US EPA AQI (0–500)',
       scaleReferenceTitle: 'US EPA AQI Scale Reference',
       budget: 'Daily Exposure Budget',
-      budgetFormula: 'Based on WHO 24h guideline (15 µg/m³ × 24h = 360 µg·h/m³), adjusted for children/elderly.',
+      budgetFormula:
+        'Based on WHO 24h guideline (15 µg/m³ × 24h = 360 µg·h/m³), adjusted for children/elderly.',
       budgetUnit: 'µg·h/m³',
       budgetUsed: 'of daily budget (without changes)',
       viewPlan: 'Build My Daily Plan',
@@ -81,6 +112,7 @@ const translations = {
       effort: 'Effort',
       why: 'Why it helps',
       directImpactLabel: 'Estimated direct impact',
+      optionalScenarioBadge: 'Optional scenario',
       viewImpact: 'See Impact & Timeline',
       generateNow: 'Generate Plan',
       generating: 'Generating your personalized plan...',
@@ -96,19 +128,23 @@ const translations = {
       withPlan: 'Your day with this plan',
       saved: 'Exposure Saved',
       co2Saved: 'CO₂ Saved',
+      dailyLabel: 'per day',
+      weeklyExposureLabel: 'per week (7 days)',
+      weeklyCo2Label: 'per week (5 commute days)',
       budgetUsed: 'of daily budget used',
       perChoiceTitle: 'Per-Choice Savings (Calculated in Code)',
       timelineTitle: 'With / Without Plan Timeline',
+      optionalScenarioTag: 'Optional scenario (if added)',
       choiceTitles: {
-        mask: 'Wear N95 Mask Outdoors',
-        outdoorShift: 'Shift 30 min Outdoors to Indoors',
+        mask: 'Wear N95 Mask on Commute & Outdoors',
+        outdoorShift: 'Move 30 min Outdoors to Indoors',
         cooking: 'Improve Kitchen Ventilation',
         purifier: 'HEPA Air Purifier During Sleep',
         commute: 'Switch High-Emission Commute to Metro',
       },
       periods: {
         morning: 'Morning (Commute)',
-        daytime: 'Daytime (Work & Outdoors)',
+        daytime: 'Daytime (Work, Outdoors & Moved Indoors)',
         evening: 'Evening (Cooking & Home)',
         night: 'Night (Sleep)',
       },
@@ -116,6 +152,18 @@ const translations = {
       assumptionsTitle: 'Calculation Assumptions',
       assumptionsNote:
         'All factors below are population-average approximations, not measurements for your home, mask fit, or vehicle.',
+      envTableTitle: 'Environment Factors (Approximations)',
+      envHeader: 'Environment',
+      factorHeader: 'Factor',
+      maskTableTitle: 'Mask Filtration (Approximations)',
+      maskHeader: 'Mask Type',
+      filtrationHeader: 'Filtration',
+      co2TableTitle: 'CO₂ per km (Approximations)',
+      modeHeader: 'Transport Mode',
+      co2Header: 'g CO₂/km',
+      cookingTableTitle: 'Cooking PM2.5 Addition (Approximations)',
+      fuelHeader: 'Cooking Fuel',
+      pm25AddedHeader: 'µg/m³ added',
       activity: 'Activity',
       hours: 'Hours',
       concentration: 'Effective PM2.5',
@@ -216,6 +264,33 @@ const translations = {
       piped_gas: 'पाइप प्राकृतिक गैस',
     },
 
+    environments: {
+      outdoors: 'बाहर (सीधी बाहरी हवा)',
+      vehicle: 'बंद कार के अंदर',
+      indoorsNoPurifier: 'बिना एयर प्यूरिफायर के घर के अंदर',
+      indoorsWithPurifier: 'HEPA एयर प्यूरिफायर के साथ घर के अंदर',
+    },
+
+    masks: {
+      none: 'बिना मास्क',
+      cloth: 'कपड़े का मास्क',
+      surgical: 'सर्जिकल मास्क',
+      n95: 'N95 रेस्पिरेटर मास्क',
+    },
+
+    activities: {
+      sleep: 'नींद',
+      commute: 'यात्रा',
+      commuteMasked: 'यात्रा (N95 मास्क के साथ)',
+      outdoorActivities: 'बाहरी गतिविधियाँ',
+      outdoorActivitiesMasked: 'बाहरी गतिविधियाँ (N95 मास्क के साथ)',
+      movedIndoors: 'घर के अंदर शिफ्ट किया गया समय (बाहर के बजाय)',
+      workIndoors: 'काम या स्कूल (अंदर)',
+      cooking: 'खाना बनाना',
+      cookingVentilated: 'खाना बनाना (एग्जॉस्ट/वेंटिलेशन के साथ)',
+      homeOther: 'घर (अन्य इनडोर समय)',
+    },
+
     dashboard: {
       title: 'अभी वायु गुणवत्ता',
       aqi: 'US AQI',
@@ -224,7 +299,8 @@ const translations = {
       scale: 'प्रयुक्त पैमाना: US EPA AQI (0–500)',
       scaleReferenceTitle: 'US EPA AQI स्केल संदर्भ',
       budget: 'दैनिक एक्सपोज़र बजट',
-      budgetFormula: 'WHO 24 घंटे दिशानिर्देश (15 µg/m³ × 24h = 360 µg·h/m³) पर आधारित, बच्चों/बुज़ुर्गों के लिए समायोजित।',
+      budgetFormula:
+        'WHO 24 घंटे दिशानिर्देश (15 µg/m³ × 24h = 360 µg·h/m³) पर आधारित, बच्चों/बुज़ुर्गों के लिए समायोजित।',
       budgetUnit: 'µg·h/m³',
       budgetUsed: 'दैनिक बजट उपयोग (बिना बदलाव)',
       viewPlan: 'मेरी दैनिक योजना बनाएं',
@@ -250,6 +326,7 @@ const translations = {
       effort: 'प्रयास',
       why: 'यह कैसे मदद करता है',
       directImpactLabel: 'अनुमानित सीधा प्रभाव',
+      optionalScenarioBadge: 'वैकल्पिक परिदृश्य',
       viewImpact: 'प्रभाव और टाइमलाइन देखें',
       generateNow: 'योजना बनाएं',
       generating: 'आपकी व्यक्तिगत योजना तैयार हो रही है...',
@@ -265,11 +342,15 @@ const translations = {
       withPlan: 'इस योजना के साथ आपका दिन',
       saved: 'बचाया गया एक्सपोज़र',
       co2Saved: 'CO₂ बचत',
+      dailyLabel: 'प्रति दिन',
+      weeklyExposureLabel: 'प्रति सप्ताह (7 दिन)',
+      weeklyCo2Label: 'प्रति सप्ताह (5 कार्यदिवस)',
       budgetUsed: 'दैनिक बजट उपयोग',
       perChoiceTitle: 'प्रत्येक विकल्प की बचत (कोड में गणना)',
       timelineTitle: 'योजना के साथ / बिना टाइमलाइन',
+      optionalScenarioTag: 'वैकल्पिक परिदृश्य (यदि जोड़ें)',
       choiceTitles: {
-        mask: 'बाहर N95 मास्क पहनें',
+        mask: 'यात्रा और बाहर N95 मास्क पहनें',
         outdoorShift: '30 मिनट बाहर से अंदर शिफ्ट करें',
         cooking: 'रसोई वेंटिलेशन सुधारें',
         purifier: 'नींद में HEPA एयर प्यूरिफायर',
@@ -277,7 +358,7 @@ const translations = {
       },
       periods: {
         morning: 'सुबह (यात्रा)',
-        daytime: 'दिन (काम और बाहर)',
+        daytime: 'दिन (काम, बाहर और अंदर शिफ्ट)',
         evening: 'शाम (रसोई और घर)',
         night: 'रात (नींद)',
       },
@@ -285,6 +366,18 @@ const translations = {
       assumptionsTitle: 'गणना के अनुमान',
       assumptionsNote:
         'नीचे दिए गए सभी कारक जनसंख्या-औसत अनुमान हैं, सटीक माप नहीं।',
+      envTableTitle: 'वातावरण कारक (अनुमान)',
+      envHeader: 'वातावरण',
+      factorHeader: 'कारक',
+      maskTableTitle: 'मास्क फ़िल्ट्रेशन (अनुमान)',
+      maskHeader: 'मास्क प्रकार',
+      filtrationHeader: 'फ़िल्ट्रेशन',
+      co2TableTitle: 'CO₂ प्रति किमी (अनुमान)',
+      modeHeader: 'यातायात माध्यम',
+      co2Header: 'ग्राम CO₂/किमी',
+      cookingTableTitle: 'खाना पकाने से अतिरिक्त PM2.5 (अनुमान)',
+      fuelHeader: 'ईंधन',
+      pm25AddedHeader: 'अतिरिक्त µg/m³',
       activity: 'गतिविधि',
       hours: 'घंटे',
       concentration: 'प्रभावी PM2.5',
@@ -350,6 +443,68 @@ export type Translations = (typeof translations)[Language];
  */
 export function getTranslations(lang: Language): Translations {
   return translations[lang];
+}
+
+/**
+ * Format a localized, human-readable assumption description for a per-choice saving.
+ * Never exposes raw config keys and formats commute distances as "X km each way, Y km round trip".
+ *
+ * @param choice - Calculated choice saving record
+ * @param lang - Selected UI language
+ * @returns Human-readable assumption string
+ */
+export function formatChoiceAssumption(choice: ChoiceSaving, lang: Language): string {
+  const t = getTranslations(lang);
+  const { meta } = choice;
+
+  switch (choice.titleKey) {
+    case 'mask': {
+      const hours = meta.maskHours ?? 0;
+      const pct = meta.maskFiltrationPct ?? 90;
+      return lang === 'hi'
+        ? `${t.masks.n95} (~${pct}% फ़िल्ट्रेशन), ${hours} घंटे यात्रा और बाहर`
+        : `${t.masks.n95} (~${pct}% filtration) over ${hours}h commute & outdoors`;
+    }
+    case 'outdoorShift': {
+      const hours = meta.shiftHours ?? 0.5;
+      const factor = meta.indoorFactor ?? ENVIRONMENT_FACTORS.indoorsNoPurifier;
+      return lang === 'hi'
+        ? `${hours} घंटे बाहर (${ENVIRONMENT_FACTORS.outdoors}×) से अंदर (${factor}×) शिफ्ट`
+        : `Moving ${hours}h from outdoors (${ENVIRONMENT_FACTORS.outdoors}×) to indoors (${factor}×)`;
+    }
+    case 'cooking': {
+      const fuelLabel = meta.cookingFuel ? t.cooking[meta.cookingFuel] : '';
+      const added = Math.round(meta.cookingAdded ?? 0);
+      return lang === 'hi'
+        ? `एग्जॉस्ट/वेंटिलेशन ${fuelLabel} धुआं (+${added} µg/m³) को ${COOKING_HOURS} घंटे में ~50% कम करता है`
+        : `Exhaust/ventilation cuts ${fuelLabel} spike (+${added} µg/m³) by ~50% over ${COOKING_HOURS}h`;
+    }
+    case 'purifier': {
+      const hours = meta.purifierHours ?? 8;
+      if (meta.hasPurifier) {
+        return lang === 'hi'
+          ? `${hours} घंटे की नींद में ${t.environments.indoorsWithPurifier} (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× बनाम ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×)`
+          : `${t.environments.indoorsWithPurifier} (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× vs ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×) during ${hours}h sleep`;
+      }
+      return lang === 'hi'
+        ? `वैकल्पिक परिदृश्य: ${hours} घंटे की नींद में HEPA प्यूरिफायर (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× बनाम ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×) जोड़ने पर`
+        : `Optional scenario: adding a HEPA purifier (${ENVIRONMENT_FACTORS.indoorsWithPurifier}× vs ${ENVIRONMENT_FACTORS.indoorsNoPurifier}×) for ${hours}h sleep`;
+    }
+    case 'commute': {
+      const mode = meta.commuteMode ?? 'car';
+      const modeLabel = t.commute[mode];
+      const oneWay = Math.round(meta.oneWayKm ?? 0);
+      const roundTrip = Math.round(meta.roundTripKm ?? 0);
+      if (choice.co2Saved > 0) {
+        return lang === 'hi'
+          ? `${oneWay} किमी एक तरफ़, ${roundTrip} किमी आना-जाना: ${modeLabel} (~${CO2_PER_KM[mode]} ग्रा/किमी) से ${t.commute.metro} (~${CO2_PER_KM.metro} ग्रा/किमी) में बदलाव`
+          : `Switching ${oneWay} km each way, ${roundTrip} km round trip from ${modeLabel} (~${CO2_PER_KM[mode]}g/km) to ${t.commute.metro} (~${CO2_PER_KM.metro}g/km)`;
+      }
+      return lang === 'hi'
+        ? `${oneWay} किमी एक तरफ़, ${roundTrip} किमी आना-जाना: ${modeLabel} (~${CO2_PER_KM[mode]} ग्राम CO₂/किमी)`
+        : `${oneWay} km each way, ${roundTrip} km round trip via ${modeLabel} (~${CO2_PER_KM[mode]}g CO₂/km)`;
+    }
+  }
 }
 
 export default translations;
