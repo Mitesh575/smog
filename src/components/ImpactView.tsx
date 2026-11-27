@@ -14,10 +14,86 @@ import { formatChoiceAssumption, getTranslations } from '../lib/i18n';
 import {
   calculateImpactComparison,
   getDefaultWhatIfChoices,
+  type ExposureScenario,
   type WhatIfChoices,
 } from '../lib/impact';
 
+type BoolWhatIfKey =
+  | 'shiftOutdoorsIndoors'
+  | 'ventilateCooking'
+  | 'usePurifierAtHome'
+  | 'switchToMetro';
+
 const MASK_TYPES: readonly MaskType[] = ['none', 'cloth', 'surgical', 'n95'];
+
+const SummaryStatCard = React.memo(function SummaryStatCard({
+  title,
+  value,
+  dailyUnit,
+  weeklyText,
+  tone,
+}: {
+  title: string;
+  value: number;
+  dailyUnit: string;
+  weeklyText: string;
+  tone: 'green' | 'blue';
+}) {
+  const styles =
+    tone === 'green'
+      ? {
+          card: 'bg-green-50 border-green-300',
+          title: 'text-green-900',
+          value: 'text-green-950',
+          sub: 'text-green-900',
+        }
+      : {
+          card: 'bg-blue-50 border-blue-300',
+          title: 'text-blue-900',
+          value: 'text-blue-950',
+          sub: 'text-blue-900',
+        };
+
+  return (
+    <div className={`card ${styles.card} text-center`}>
+      <p className={`text-sm font-medium ${styles.title}`}>{title}</p>
+      <p className={`text-2xl font-bold ${styles.value}`}>{Math.round(value)}</p>
+      <p className={`text-xs ${styles.sub}`}>{dailyUnit}</p>
+      <p className={`text-xs font-semibold ${styles.sub} mt-1`}>{weeklyText}</p>
+    </div>
+  );
+});
+
+const WhatIfToggleButton = React.memo(function WhatIfToggleButton({
+  active,
+  label,
+  tone = 'green',
+  onToggle,
+}: {
+  active: boolean;
+  label: string;
+  tone?: 'green' | 'blue';
+  onToggle: () => void;
+}) {
+  const activeStyle =
+    tone === 'blue'
+      ? 'border-blue-700 bg-blue-50 text-blue-950'
+      : 'border-green-700 bg-green-50 text-green-950';
+
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={active}
+      className={`p-3 rounded-lg border text-left text-xs font-semibold min-h-[44px] transition-colors ${
+        active ? activeStyle : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
+      }`}
+    >
+      {active ? '✓ ' : ''}
+      {label}
+    </button>
+  );
+});
 
 const ExposureBar = React.memo(function ExposureBar({
   label,
@@ -55,6 +131,81 @@ const ExposureBar = React.memo(function ExposureBar({
   );
 });
 
+const ScenarioBreakdownCard = React.memo(function ScenarioBreakdownCard({
+  title,
+  budgetPct,
+  budgetLabel,
+  scenario,
+  budgetTotal,
+  totalLabel,
+  barColor,
+  activityLabels,
+}: {
+  title: string;
+  budgetPct: number;
+  budgetLabel: string;
+  scenario: ExposureScenario;
+  budgetTotal: number;
+  totalLabel: string;
+  barColor: string;
+  activityLabels: Record<string, string>;
+}) {
+  return (
+    <section className="card" aria-label={title}>
+      <h3 className="text-lg font-bold text-gray-900 mb-1">{title}</h3>
+      <p className="text-sm text-gray-700 mb-3">
+        {Math.round(budgetPct)}% {budgetLabel}
+      </p>
+      {scenario.breakdown.map((item, idx) => (
+        <ExposureBar
+          key={idx}
+          label={`${activityLabels[item.activityKey]} (${item.hours}h)`}
+          value={item.exposure}
+          max={budgetTotal}
+          color={barColor}
+        />
+      ))}
+      <p className="text-right font-bold text-base text-gray-900 mt-2">
+        {totalLabel}: {Math.round(scenario.totalExposure)} µg·h/m³
+      </p>
+    </section>
+  );
+});
+
+const AssumptionsTable = React.memo(function AssumptionsTable({
+  title,
+  col1,
+  col2,
+  rows,
+}: {
+  title: string;
+  col1: string;
+  col2: string;
+  rows: Array<{ key: string; label: string; value: string }>;
+}) {
+  return (
+    <div>
+      <h4 className="font-bold text-gray-900 mb-2">{title}</h4>
+      <table className="w-full text-left">
+        <thead>
+          <tr className="border-b border-gray-300">
+            <th className="py-1">{col1}</th>
+            <th className="py-1">{col2}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.key} className="border-b border-gray-200">
+              <td className="py-1">{row.label}</td>
+              <td className="py-1">{row.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+});
+
 /**
  * Direct impact view showing daily & weekly savings, interactive What-If toggles,
  * per-choice savings (with optional HEPA scenario), with/without-plan timeline,
@@ -68,12 +219,10 @@ const ImpactView = React.memo(function ImpactView() {
 
   const hasPurifier = state.profile?.hasPurifier ?? false;
   const commuteMode = state.profile?.commuteMode ?? 'bus';
-
   const defaultWhatIf = useMemo(
     () => getDefaultWhatIfChoices(hasPurifier, commuteMode),
     [hasPurifier, commuteMode],
   );
-
   const [whatIf, setWhatIf] = useState<WhatIfChoices>(defaultWhatIf);
 
   useEffect(() => {
@@ -96,23 +245,90 @@ const ImpactView = React.memo(function ImpactView() {
     return state.impact;
   }, [state.profile, state.aqiData, state.impact, whatIf]);
 
-  const toggleBool = useCallback(
-    (key: 'shiftOutdoorsIndoors' | 'ventilateCooking' | 'usePurifierAtHome' | 'switchToMetro') => {
-      setWhatIf((prev) => ({ ...prev, [key]: !prev[key] }));
-    },
-    [],
-  );
+  const toggleBool = useCallback((key: BoolWhatIfKey) => {
+    setWhatIf((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
 
   const setMaskType = useCallback((maskType: MaskType) => {
     setWhatIf((prev) => ({ ...prev, maskType }));
   }, []);
 
-  const resetWhatIf = useCallback(() => {
-    setWhatIf(defaultWhatIf);
-  }, [defaultWhatIf]);
+  const resetWhatIf = useCallback(() => setWhatIf(defaultWhatIf), [defaultWhatIf]);
 
   const canSwitchCommute = Boolean(
     state.profile && ['car', 'auto', 'twoWheeler'].includes(state.profile.commuteMode),
+  );
+
+  const whatIfToggles = useMemo(
+    () => [
+      {
+        key: 'shiftOutdoorsIndoors' as const,
+        label: t.impact.whatIfShiftLabel,
+        tone: 'green' as const,
+        visible: true,
+      },
+      {
+        key: 'ventilateCooking' as const,
+        label: t.impact.whatIfVentilateLabel,
+        tone: 'green' as const,
+        visible: true,
+      },
+      {
+        key: 'usePurifierAtHome' as const,
+        label: t.impact.whatIfPurifierLabel,
+        tone: 'green' as const,
+        visible: true,
+      },
+      {
+        key: 'switchToMetro' as const,
+        label: t.impact.whatIfMetroLabel,
+        tone: 'blue' as const,
+        visible: canSwitchCommute,
+      },
+    ],
+    [t, canSwitchCommute],
+  );
+
+  const assumptionTables = useMemo(
+    () => [
+      {
+        title: t.impact.envTableTitle,
+        col1: t.impact.envHeader,
+        col2: t.impact.factorHeader,
+        rows: (Object.entries(ENVIRONMENT_FACTORS) as [EnvironmentType, number][]).map(
+          ([key, val]) => ({ key, label: t.environments[key], value: `~${val}×` }),
+        ),
+      },
+      {
+        title: t.impact.maskTableTitle,
+        col1: t.impact.maskHeader,
+        col2: t.impact.filtrationHeader,
+        rows: (Object.entries(MASK_FILTRATION) as [MaskType, number][]).map(([key, val]) => ({
+          key,
+          label: t.masks[key],
+          value: `~${Math.round(val * 100)}%`,
+        })),
+      },
+      {
+        title: t.impact.co2TableTitle,
+        col1: t.impact.modeHeader,
+        col2: t.impact.co2Header,
+        rows: (Object.entries(CO2_PER_KM) as [CommuteMode, number][]).map(([key, val]) => ({
+          key,
+          label: t.commute[key],
+          value: `~${Math.round(val)}`,
+        })),
+      },
+      {
+        title: t.impact.cookingTableTitle,
+        col1: t.impact.fuelHeader,
+        col2: t.impact.pm25AddedHeader,
+        rows: (Object.entries(COOKING_PM25_ADDITION) as [CookingFuel, number][]).map(
+          ([key, val]) => ({ key, label: t.cooking[key], value: `+~${Math.round(val)}` }),
+        ),
+      },
+    ],
+    [t],
   );
 
   if (!impact) {
@@ -131,26 +347,20 @@ const ImpactView = React.memo(function ImpactView() {
       <h2 className="text-2xl font-bold text-gray-900">{t.impact.title}</h2>
 
       <div className="grid grid-cols-2 gap-3" aria-live="polite">
-        <div className="card bg-green-50 border-green-300 text-center">
-          <p className="text-sm font-medium text-green-900">{t.impact.saved}</p>
-          <p className="text-2xl font-bold text-green-950">{Math.round(impact.totalSaved)}</p>
-          <p className="text-xs text-green-900">
-            µg·h/m³ {t.impact.dailyLabel}
-          </p>
-          <p className="text-xs font-semibold text-green-900 mt-1">
-            ~{Math.round(impact.weeklySaved)} µg·h/m³ {t.impact.weeklyExposureLabel}
-          </p>
-        </div>
-        <div className="card bg-blue-50 border-blue-300 text-center">
-          <p className="text-sm font-medium text-blue-900">{t.impact.co2Saved}</p>
-          <p className="text-2xl font-bold text-blue-950">{Math.round(impact.co2Saved)}</p>
-          <p className="text-xs text-blue-900">
-            {t.impact.grams} {t.impact.dailyLabel}
-          </p>
-          <p className="text-xs font-semibold text-blue-900 mt-1">
-            ~{Math.round(impact.weeklyCo2Saved)} {t.impact.grams} {t.impact.weeklyCo2Label}
-          </p>
-        </div>
+        <SummaryStatCard
+          title={t.impact.saved}
+          value={impact.totalSaved}
+          dailyUnit={`µg·h/m³ ${t.impact.dailyLabel}`}
+          weeklyText={`~${Math.round(impact.weeklySaved)} µg·h/m³ ${t.impact.weeklyExposureLabel}`}
+          tone="green"
+        />
+        <SummaryStatCard
+          title={t.impact.co2Saved}
+          value={impact.co2Saved}
+          dailyUnit={`${t.impact.grams} ${t.impact.dailyLabel}`}
+          weeklyText={`~${Math.round(impact.weeklyCo2Saved)} ${t.impact.grams} ${t.impact.weeklyCo2Label}`}
+          tone="blue"
+        />
       </div>
 
       {state.profile && state.aqiData && (
@@ -191,63 +401,17 @@ const ImpactView = React.memo(function ImpactView() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => toggleBool('shiftOutdoorsIndoors')}
-              aria-pressed={whatIf.shiftOutdoorsIndoors}
-              className={`p-3 rounded-lg border text-left text-xs font-semibold min-h-[44px] transition-colors ${
-                whatIf.shiftOutdoorsIndoors
-                  ? 'border-green-700 bg-green-50 text-green-950'
-                  : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
-              }`}
-            >
-              {whatIf.shiftOutdoorsIndoors ? '✓ ' : ''}
-              {t.impact.whatIfShiftLabel}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => toggleBool('ventilateCooking')}
-              aria-pressed={whatIf.ventilateCooking}
-              className={`p-3 rounded-lg border text-left text-xs font-semibold min-h-[44px] transition-colors ${
-                whatIf.ventilateCooking
-                  ? 'border-green-700 bg-green-50 text-green-950'
-                  : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
-              }`}
-            >
-              {whatIf.ventilateCooking ? '✓ ' : ''}
-              {t.impact.whatIfVentilateLabel}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => toggleBool('usePurifierAtHome')}
-              aria-pressed={whatIf.usePurifierAtHome}
-              className={`p-3 rounded-lg border text-left text-xs font-semibold min-h-[44px] transition-colors ${
-                whatIf.usePurifierAtHome
-                  ? 'border-green-700 bg-green-50 text-green-950'
-                  : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
-              }`}
-            >
-              {whatIf.usePurifierAtHome ? '✓ ' : ''}
-              {t.impact.whatIfPurifierLabel}
-            </button>
-
-            {canSwitchCommute && (
-              <button
-                type="button"
-                onClick={() => toggleBool('switchToMetro')}
-                aria-pressed={whatIf.switchToMetro}
-                className={`p-3 rounded-lg border text-left text-xs font-semibold min-h-[44px] transition-colors ${
-                  whatIf.switchToMetro
-                    ? 'border-blue-700 bg-blue-50 text-blue-950'
-                    : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
-                }`}
-              >
-                {whatIf.switchToMetro ? '✓ ' : ''}
-                {t.impact.whatIfMetroLabel}
-              </button>
-            )}
+            {whatIfToggles
+              .filter((item) => item.visible)
+              .map((item) => (
+                <WhatIfToggleButton
+                  key={item.key}
+                  active={whatIf[item.key]}
+                  label={item.label}
+                  tone={item.tone}
+                  onToggle={() => toggleBool(item.key)}
+                />
+              ))}
           </div>
         </section>
       )}
@@ -256,6 +420,7 @@ const ImpactView = React.memo(function ImpactView() {
         <h3 className="text-lg font-bold text-gray-900 mb-3">{t.impact.perChoiceTitle}</h3>
         <ul className="space-y-2.5">
           {impact.choiceSavings.map((choice) => {
+            const hasSaving = choice.exposureSaved > 0 || choice.co2Saved > 0;
             const dailyAmount =
               choice.exposureSaved > 0
                 ? `−${Math.round(choice.exposureSaved)} µg·h/m³`
@@ -266,7 +431,6 @@ const ImpactView = React.memo(function ImpactView() {
                 : choice.weeklyCo2Saved > 0
                   ? `−${Math.round(choice.weeklyCo2Saved)} ${t.impact.grams} ${t.impact.weeklyCo2Label}`
                   : null;
-            const hasSaving = choice.exposureSaved > 0 || choice.co2Saved > 0;
 
             return (
               <li key={choice.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
@@ -292,9 +456,7 @@ const ImpactView = React.memo(function ImpactView() {
                 {weeklyAmount && (
                   <p className="text-xs font-medium text-gray-800 mt-1">{weeklyAmount}</p>
                 )}
-                <p className="text-xs text-gray-700 mt-1">
-                  {formatChoiceAssumption(choice, lang)}
-                </p>
+                <p className="text-xs text-gray-700 mt-1">{formatChoiceAssumption(choice, lang)}</p>
               </li>
             );
           })}
@@ -331,43 +493,27 @@ const ImpactView = React.memo(function ImpactView() {
         </div>
       </section>
 
-      <section className="card" aria-label={t.impact.withoutPlan}>
-        <h3 className="text-lg font-bold text-gray-900 mb-1">{t.impact.withoutPlan}</h3>
-        <p className="text-sm text-gray-700 mb-3">
-          {Math.round(impact.budgetUsedWithout)}% {t.impact.budgetUsed}
-        </p>
-        {impact.withoutPlan.breakdown.map((item, idx) => (
-          <ExposureBar
-            key={idx}
-            label={`${t.activities[item.activityKey]} (${item.hours}h)`}
-            value={item.exposure}
-            max={impact.budgetTotal}
-            color="#b91c1c"
-          />
-        ))}
-        <p className="text-right font-bold text-base text-gray-900 mt-2">
-          {t.impact.exposure}: {Math.round(impact.withoutPlan.totalExposure)} µg·h/m³
-        </p>
-      </section>
+      <ScenarioBreakdownCard
+        title={t.impact.withoutPlan}
+        budgetPct={impact.budgetUsedWithout}
+        budgetLabel={t.impact.budgetUsed}
+        scenario={impact.withoutPlan}
+        budgetTotal={impact.budgetTotal}
+        totalLabel={t.impact.exposure}
+        barColor="#b91c1c"
+        activityLabels={t.activities}
+      />
 
-      <section className="card" aria-label={t.impact.withPlan}>
-        <h3 className="text-lg font-bold text-gray-900 mb-1">{t.impact.withPlan}</h3>
-        <p className="text-sm text-gray-700 mb-3">
-          {Math.round(impact.budgetUsedWith)}% {t.impact.budgetUsed}
-        </p>
-        {impact.withPlan.breakdown.map((item, idx) => (
-          <ExposureBar
-            key={idx}
-            label={`${t.activities[item.activityKey]} (${item.hours}h)`}
-            value={item.exposure}
-            max={impact.budgetTotal}
-            color="#15803d"
-          />
-        ))}
-        <p className="text-right font-bold text-base text-gray-900 mt-2">
-          {t.impact.exposure}: {Math.round(impact.withPlan.totalExposure)} µg·h/m³
-        </p>
-      </section>
+      <ScenarioBreakdownCard
+        title={t.impact.withPlan}
+        budgetPct={impact.budgetUsedWith}
+        budgetLabel={t.impact.budgetUsed}
+        scenario={impact.withPlan}
+        budgetTotal={impact.budgetTotal}
+        totalLabel={t.impact.exposure}
+        barColor="#15803d"
+        activityLabels={t.activities}
+      />
 
       <div className="card">
         <button
@@ -388,90 +534,15 @@ const ImpactView = React.memo(function ImpactView() {
             <p className="text-amber-950 bg-amber-50 border border-amber-300 p-3 rounded">
               {t.impact.assumptionsNote}
             </p>
-
-            <div>
-              <h4 className="font-bold text-gray-900 mb-2">{t.impact.envTableTitle}</h4>
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-gray-300">
-                    <th className="py-1">{t.impact.envHeader}</th>
-                    <th className="py-1">{t.impact.factorHeader}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(Object.entries(ENVIRONMENT_FACTORS) as [EnvironmentType, number][]).map(
-                    ([key, val]) => (
-                      <tr key={key} className="border-b border-gray-200">
-                        <td className="py-1">{t.environments[key]}</td>
-                        <td className="py-1">~{val}×</td>
-                      </tr>
-                    ),
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-gray-900 mb-2">{t.impact.maskTableTitle}</h4>
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-gray-300">
-                    <th className="py-1">{t.impact.maskHeader}</th>
-                    <th className="py-1">{t.impact.filtrationHeader}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(Object.entries(MASK_FILTRATION) as [MaskType, number][]).map(([key, val]) => (
-                    <tr key={key} className="border-b border-gray-200">
-                      <td className="py-1">{t.masks[key]}</td>
-                      <td className="py-1">~{Math.round(val * 100)}%</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-gray-900 mb-2">{t.impact.co2TableTitle}</h4>
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-gray-300">
-                    <th className="py-1">{t.impact.modeHeader}</th>
-                    <th className="py-1">{t.impact.co2Header}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(Object.entries(CO2_PER_KM) as [CommuteMode, number][]).map(([key, val]) => (
-                    <tr key={key} className="border-b border-gray-200">
-                      <td className="py-1">{t.commute[key]}</td>
-                      <td className="py-1">~{Math.round(val)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div>
-              <h4 className="font-bold text-gray-900 mb-2">{t.impact.cookingTableTitle}</h4>
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-gray-300">
-                    <th className="py-1">{t.impact.fuelHeader}</th>
-                    <th className="py-1">{t.impact.pm25AddedHeader}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(Object.entries(COOKING_PM25_ADDITION) as [CookingFuel, number][]).map(
-                    ([key, val]) => (
-                      <tr key={key} className="border-b border-gray-200">
-                        <td className="py-1">{t.cooking[key]}</td>
-                        <td className="py-1">+~{Math.round(val)}</td>
-                      </tr>
-                    ),
-                  )}
-                </tbody>
-              </table>
-            </div>
+            {assumptionTables.map((tbl) => (
+              <AssumptionsTable
+                key={tbl.title}
+                title={tbl.title}
+                col1={tbl.col1}
+                col2={tbl.col2}
+                rows={tbl.rows}
+              />
+            ))}
           </div>
         )}
       </div>

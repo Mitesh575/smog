@@ -33,11 +33,14 @@ function getGeminiConfig(): { apiKey: string; modelName: string } {
 }
 
 /**
- * Strip prompt-delimiter tokens from user-provided strings before embedding
- * inside delimited USER_DATA blocks.
+ * Strip prompt-delimiter tokens and ASCII control characters from user-provided
+ * strings before embedding inside delimited USER_DATA blocks.
  */
 function sanitizeUserField(input: string): string {
-  return input.replace(/<<<\/?USER_DATA>>>|<<<END_USER_DATA>>>/gi, '').trim();
+  return input
+    .replace(/<<<\/?USER_DATA>>>|<<<END_USER_DATA>>>/gi, '')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, ' ') // eslint-disable-line no-control-regex
+    .trim();
 }
 
 function buildPlanSystemPrompt(language: 'en' | 'hi', hasVulnerableMembers: boolean): string {

@@ -3,7 +3,7 @@ import type { AqiData } from '../lib/aqi';
 import type { CommuteMode, CookingFuel } from '../lib/config';
 import type { Language } from '../lib/i18n';
 import type { ImpactComparison } from '../lib/impact';
-import type { DailyPlan } from '../lib/schema';
+import { householdProfileSchema, type DailyPlan } from '../lib/schema';
 
 /** Household profile stored solely in localStorage (no accounts, no PII). */
 export interface HouseholdProfile {
@@ -50,13 +50,12 @@ const STORAGE_KEY = 'smog-budget-profile';
 function loadProfile(): HouseholdProfile | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      return JSON.parse(stored) as HouseholdProfile;
-    }
+    if (!stored) return null;
+    const parsed = householdProfileSchema.safeParse(JSON.parse(stored));
+    return parsed.success ? parsed.data : null;
   } catch {
-    // Ignore invalid stored JSON
+    return null;
   }
-  return null;
 }
 
 function saveProfileToStorage(profile: HouseholdProfile): void {

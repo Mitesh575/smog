@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { fetchAqiData } from '../lib/aqi';
 import { AQI_CACHE_TTL } from '../lib/config';
+import { getTranslations } from '../lib/i18n';
 
 /**
  * Hook to fetch and auto-refresh live AQI and PM2.5 data for the household city.
@@ -31,15 +32,16 @@ export function useAqi() {
       dispatch({ type: 'SET_ERROR', error: null });
     } catch (err) {
       if (err instanceof Error && err.name !== 'AbortError') {
+        const t = getTranslations(state.preferredLanguage);
         dispatch({
           type: 'SET_ERROR',
-          error: 'Could not load air quality data. Please check your connection and try again.',
+          error: t.common.error,
         });
       }
     } finally {
       dispatch({ type: 'SET_LOADING', isLoading: false });
     }
-  }, [state.profile, dispatch]);
+  }, [state.profile, state.preferredLanguage, dispatch]);
 
   useEffect(() => {
     fetchData();

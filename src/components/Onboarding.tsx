@@ -50,6 +50,14 @@ const COMMUTE_MODES: readonly CommuteMode[] = [
 ];
 const COOKING_FUELS: readonly CookingFuel[] = ['lpg', 'electric', 'biomass', 'piped_gas'];
 
+function clampInt(raw: string, min: number, max: number): number {
+  return Math.min(max, Math.max(min, parseInt(raw, 10) || 0));
+}
+
+function clampFloat(raw: string, min: number, max: number): number {
+  return Math.min(max, Math.max(min, parseFloat(raw) || 0));
+}
+
 /**
  * 5-step (max 5 quick taps) household onboarding wizard.
  */
@@ -263,9 +271,7 @@ export default function Onboarding() {
                   max={20}
                   className="w-16 text-center input-field !px-2"
                   value={form[member]}
-                  onChange={(e) =>
-                    updateField(member, Math.min(20, Math.max(0, parseInt(e.target.value, 10) || 0)))
-                  }
+                  onChange={(e) => updateField(member, clampInt(e.target.value, 0, 20))}
                 />
                 <button
                   type="button"
@@ -315,12 +321,7 @@ export default function Onboarding() {
             step={0.5}
             className="input-field"
             value={form.commuteDistanceKm}
-            onChange={(e) =>
-              updateField(
-                'commuteDistanceKm',
-                Math.min(200, Math.max(0, parseFloat(e.target.value) || 0)),
-              )
-            }
+            onChange={(e) => updateField('commuteDistanceKm', clampFloat(e.target.value, 0, 200))}
           />
         </div>
       )}

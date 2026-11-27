@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { usePlan } from '../hooks/usePlan';
+import { BASE_DAILY_BUDGET } from '../lib/config';
 import { formatChoiceAssumption, getTranslations, type Language } from '../lib/i18n';
 import type { ChoiceSaving } from '../lib/impact';
 import type { DailyPlan, EffortLevel, PlanItem } from '../lib/schema';
@@ -16,18 +17,21 @@ interface SectionConfig {
   title: string;
   items: PlanItem[];
   directImpact?: ChoiceSaving;
+  extraAssumption?: string;
 }
 
 const PlanSection = React.memo(function PlanSection({
   title,
   items,
   directImpact,
+  extraAssumption,
   lang,
   t,
 }: {
   title: string;
   items: PlanItem[];
   directImpact?: ChoiceSaving;
+  extraAssumption?: string;
   lang: Language;
   t: ReturnType<typeof getTranslations>;
 }) {
@@ -40,7 +44,9 @@ const PlanSection = React.memo(function PlanSection({
         ? `−${Math.round(directImpact.co2Saved)} g CO₂`
         : null;
 
-  const assumptionText = directImpact ? formatChoiceAssumption(directImpact, lang) : null;
+  const assumptionText = directImpact
+    ? `${formatChoiceAssumption(directImpact, lang)} (${t.common.approximation})`
+    : extraAssumption;
 
   return (
     <section className="card" aria-label={title}>
@@ -56,9 +62,7 @@ const PlanSection = React.memo(function PlanSection({
       </div>
 
       {assumptionText && (
-        <p className="text-xs text-gray-700 bg-gray-50 rounded p-2 mb-3">
-          {assumptionText} ({t.common.approximation})
-        </p>
+        <p className="text-xs text-gray-700 bg-gray-50 rounded p-2 mb-3">{assumptionText}</p>
       )}
 
       <ul className="space-y-3">
@@ -120,7 +124,14 @@ const PlanView = React.memo(function PlanView() {
         items: plan.sustainableAlternatives,
         directImpact: byId.get('commute-shift'),
       },
-      { key: 'kidElderly', title: t.plan.kidElderly, items: plan.kidElderlyPrecautions },
+      {
+        key: 'kidElderly',
+        title: t.plan.kidElderly,
+        items: plan.kidElderlyPrecautions,
+        extraAssumption: impact
+          ? `${t.dashboard.budget}: ${Math.round(impact.budgetTotal)} µg·h/m³ (vs ${BASE_DAILY_BUDGET} µg·h/m³ base). ${t.common.approximation}`
+          : undefined,
+      },
     ];
   }, [plan, impact, t]);
 
@@ -158,12 +169,13 @@ const PlanView = React.memo(function PlanView() {
         </section>
       )}
 
-      {sections.map(({ key, title, items, directImpact }) => (
+      {sections.map(({ key, title, items, directImpact, extraAssumption }) => (
         <PlanSection
           key={key}
           title={title}
           items={items}
           directImpact={directImpact}
+          extraAssumption={extraAssumption}
           lang={lang}
           t={t}
         />

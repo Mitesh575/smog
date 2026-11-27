@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatHourRange } from '../lib/aqi';
 import { useAppContext } from '../context/AppContext';
 import { fetchPlan } from '../lib/gemini';
+import { getTranslations } from '../lib/i18n';
 import { calculateImpactComparison } from '../lib/impact';
 
 /**
@@ -80,12 +81,13 @@ export function usePlan() {
       navigate('plan');
     } catch (err) {
       if (err instanceof Error && err.name !== 'AbortError') {
-        dispatch({ type: 'SET_ERROR', error: 'Could not generate plan. Please try again.' });
+        const t = getTranslations(state.preferredLanguage);
+        dispatch({ type: 'SET_ERROR', error: t.common.error });
       }
     } finally {
       setIsGenerating(false);
     }
-  }, [state.profile, state.aqiData, dispatch, navigate]);
+  }, [state.profile, state.aqiData, state.preferredLanguage, dispatch, navigate]);
 
   return {
     plan: state.plan,

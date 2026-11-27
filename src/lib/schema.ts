@@ -76,6 +76,21 @@ export const chatRequestSchema = z.object({
 export type PlanRequest = z.infer<typeof planRequestSchema>;
 export type ChatRequest = z.infer<typeof chatRequestSchema>;
 
+/** Schema for validating persisted household profile loaded from localStorage. */
+export const householdProfileSchema = z.object({
+  city: z.string().min(1).max(120),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  adults: z.number().int().min(0).max(20),
+  children: z.number().int().min(0).max(20),
+  elderly: z.number().int().min(0).max(20),
+  commuteMode: z.enum(['walk', 'cycle', 'metro', 'bus', 'twoWheeler', 'car', 'auto']),
+  commuteDistanceKm: z.number().min(0).max(200),
+  hasPurifier: z.boolean(),
+  cookingFuel: z.enum(['lpg', 'electric', 'biomass', 'piped_gas']),
+  language: z.enum(['en', 'hi']),
+});
+
 /**
  * Validate Gemini plan output against the daily plan schema.
  *

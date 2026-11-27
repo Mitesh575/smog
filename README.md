@@ -140,14 +140,15 @@ All assumptions are surfaced with human-readable labels (English and Hindi) insi
 
 ### Automated Tests & Coverage
 All tests run with `npm run test:coverage`:
-- **Test Suites:** 10 passed (51 tests total) covering:
+- **Test Suites:** 11 passed (54 tests total) covering:
   - Impact math & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, CO₂ daily/weekly savings, optional HEPA scenario, `WhatIfChoices`, budget tiers)
-  - Zod schema validation for valid and malformed Gemini outputs & API payloads
+  - Zod schema validation for valid and malformed Gemini outputs, API payloads, and `localStorage` profiles
   - Mocked `fetch` tests for Open-Meteo AQI/Geocoding, 24h hourly forecast windows, and `/api/plan` + `/api/chat` caching & error handling
+  - Custom hook tests (`useAqi`, `usePlan`, `useChat`) including budget-grounded chat payloads
   - Express server integration tests via `supertest` (400 validation, 1-retry + fallback, no-houseplants & empty-precautions rules, delimiter sanitization, 429 rate limiting)
   - React Testing Library component flows (`Onboarding`, `Dashboard` states + forecast windows, `PlanView`, `ImpactView` + interactive What-If toggles, `CommunityCard`, `Chat`)
   - `jest-axe` WCAG 2.1 AA accessibility checks
-- **Measured V8 Coverage:** `89.81%` statements / lines, `77.75%` branches, `79.51%` functions (`src/lib/` at `97.92%`, `src/components/` at `95.39%`).
+- **Measured V8 Coverage:** `95.64%` statements / lines, `79.47%` branches, `84.88%` functions (`src/lib/` at `98.27%`, `src/components/` at `95.79%`, `src/hooks/` at `83.33%`).
 - **Lint & Build:** `npm run lint` (0 errors, 0 warnings) and `npm run build` (`tsc --noEmit`, `tsc -p tsconfig.server.json --noEmit`, `vite build`) pass cleanly.
 
 ### `npm audit` Summary
