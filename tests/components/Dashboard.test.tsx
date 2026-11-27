@@ -27,6 +27,21 @@ const mockAqiData = {
     textOnWhite: '#b91c1c',
     icon: '😨',
   },
+  forecast: {
+    bestWindow: {
+      startTime: '2026-11-27T14:00',
+      endTime: '2026-11-27T16:00',
+      avgAqi: 78,
+      avgPm25: 25,
+    },
+    peakWindow: {
+      startTime: '2026-11-27T07:00',
+      endTime: '2026-11-27T09:00',
+      avgAqi: 210,
+      avgPm25: 130,
+    },
+    hourly: [],
+  },
 };
 
 const useAqiMock = vi.fn();
@@ -83,6 +98,9 @@ describe('Dashboard states', () => {
     expect(screen.getByText(/Scale used: US EPA AQI/i)).toBeInTheDocument();
     expect(screen.getByText(/Hazardous/i)).toBeInTheDocument();
     expect(screen.getByText('252')).toBeInTheDocument();
+    expect(screen.getByText(/Cleanest outdoor window/i)).toBeInTheDocument();
+    expect(screen.getByText('14:00 – 16:00')).toBeInTheDocument();
+    expect(screen.getByText('07:00 – 09:00')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Build My Daily Plan/i })).toBeInTheDocument();
   });
 

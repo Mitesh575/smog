@@ -356,8 +356,13 @@ export function createApp(options: ServerOptions = {}): Express {
       ? `Code-computed impact figures (explain in plain language, do NOT change or invent numbers): Daily budget=${Math.round(data.computedSummary.budgetTotal)} µg·h/m³, Without plan=${Math.round(data.computedSummary.withoutExposure)} µg·h/m³, With plan=${Math.round(data.computedSummary.withExposure)} µg·h/m³, Saved=${Math.round(data.computedSummary.exposureSaved)} µg·h/m³, CO2 saved=${Math.round(data.computedSummary.co2Saved)} g.`
       : '';
 
+    const forecastText = data.forecastWindow
+      ? `Today's 24h hourly forecast windows: Cleanest outdoor window=${sanitizeUserField(data.forecastWindow.bestWindow)}; Peak smog window=${sanitizeUserField(data.forecastWindow.peakWindow)}.`
+      : '';
+
     const userPrompt = `Create a practical daily smog-reduction plan.
 ${summaryText}
+${forecastText}
 
 <<<USER_DATA>>>
 City: ${safeCity}

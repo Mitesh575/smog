@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { useAqi } from '../hooks/useAqi';
 import { usePlan } from '../hooks/usePlan';
+import { formatHourRange } from '../lib/aqi';
 import { AQI_BREAKPOINTS, AQI_SCALE_NOTE } from '../lib/config';
 import { getTranslations } from '../lib/i18n';
 import {
@@ -193,6 +194,39 @@ const Dashboard = React.memo(function Dashboard() {
             </p>
             <p className="text-xs text-gray-700 mt-2">{t.dashboard.budgetFormula}</p>
           </div>
+        </section>
+      )}
+
+      {aqiData?.forecast && (
+        <section className="card" aria-label={t.dashboard.forecastTitle}>
+          <h3 className="text-lg font-bold text-gray-900 mb-3">{t.dashboard.forecastTitle}</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="rounded-lg border border-green-300 bg-green-50 p-3">
+              <p className="text-xs font-semibold text-green-900">{t.dashboard.bestWindow}</p>
+              <p className="text-lg font-bold text-green-950 mt-0.5">
+                {formatHourRange(
+                  aqiData.forecast.bestWindow.startTime,
+                  aqiData.forecast.bestWindow.endTime,
+                )}
+              </p>
+              <p className="text-xs text-green-900 mt-1">
+                {t.dashboard.avgAqiLabel}: {Math.round(aqiData.forecast.bestWindow.avgAqi)}
+              </p>
+            </div>
+            <div className="rounded-lg border border-red-300 bg-red-50 p-3">
+              <p className="text-xs font-semibold text-red-900">{t.dashboard.peakWindow}</p>
+              <p className="text-lg font-bold text-red-950 mt-0.5">
+                {formatHourRange(
+                  aqiData.forecast.peakWindow.startTime,
+                  aqiData.forecast.peakWindow.endTime,
+                )}
+              </p>
+              <p className="text-xs text-red-900 mt-1">
+                {t.dashboard.avgAqiLabel}: {Math.round(aqiData.forecast.peakWindow.avgAqi)}
+              </p>
+            </div>
+          </div>
+          <p className="text-xs text-gray-700 mt-2">{t.dashboard.forecastNote}</p>
         </section>
       )}
 

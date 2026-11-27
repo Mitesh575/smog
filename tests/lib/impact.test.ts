@@ -12,6 +12,7 @@ import {
   getBudgetStatus,
   getBudgetStatusKey,
   getCommuteEnvironment,
+  getDefaultWhatIfChoices,
 } from '../../src/lib/impact';
 import {
   BASE_DAILY_BUDGET,
@@ -170,6 +171,29 @@ describe('calculateChoiceSavings & calculateImpactComparison', () => {
     expect(result.weeklyCo2Saved).toBe(2600 * COMMUTE_DAYS_PER_WEEK);
     expect(result.timeline).toHaveLength(4);
     expect(result.timeline.map((t) => t.period)).toEqual(['morning', 'daytime', 'evening', 'night']);
+  });
+
+  it('supports WhatIfChoices overrides for mask, purifier, and metro switch', () => {
+    const defaults = getDefaultWhatIfChoices(false, 'car');
+    expect(defaults.switchToMetro).toBe(true);
+    expect(defaults.usePurifierAtHome).toBe(false);
+
+    const noChanges = calculateImpactComparison(150, 1, 0, 'car', 10, false, 'lpg', {
+      maskType: 'none',
+      shiftOutdoorsIndoors: false,
+      ventilateCooking: false,
+      usePurifierAtHome: false,
+      switchToMetro: false,
+    });
+    expect(noChanges.totalSaved).toBe(0);
+    expect(noChanges.co2Saved).toBe(0);
+
+    const withPurifier = calculateImpactComparison(150, 1, 0, 'car', 10, false, 'lpg', {
+      usePurifierAtHome: true,
+    });
+    expect(withPurifier.totalSaved).toBeGreaterThan(
+      calculateImpactComparison(150, 1, 0, 'car', 10, false, 'lpg').totalSaved,
+    );
   });
 });
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import {
   CO2_PER_KM,
@@ -11,6 +11,13 @@ import {
   type MaskType,
 } from '../lib/config';
 import { formatChoiceAssumption, getTranslations } from '../lib/i18n';
+import {
+  calculateImpactComparison,
+  getDefaultWhatIfChoices,
+  type WhatIfChoices,
+} from '../lib/impact';
+
+const MASK_TYPES: readonly MaskType[] = ['none', 'cloth', 'surgical', 'n95'];
 
 const ExposureBar = React.memo(function ExposureBar({
   label,
@@ -49,8 +56,9 @@ const ExposureBar = React.memo(function ExposureBar({
 });
 
 /**
- * Direct impact view showing daily & weekly savings, per-choice savings (with optional HEPA
- * scenario), with/without-plan timeline, and localized assumptions tables.
+ * Direct impact view showing daily & weekly savings, interactive What-If toggles,
+ * per-choice savings (with optional HEPA scenario), with/without-plan timeline,
+ * and localized assumptions tables.
  */
 const ImpactView = React.memo(function ImpactView() {
   const { state, navigate } = useAppContext();
@@ -58,7 +66,54 @@ const ImpactView = React.memo(function ImpactView() {
   const t = useMemo(() => getTranslations(lang), [lang]);
   const [showAssumptions, setShowAssumptions] = useState(false);
 
-  const impact = state.impact;
+  const hasPurifier = state.profile?.hasPurifier ?? false;
+  const commuteMode = state.profile?.commuteMode ?? 'bus';
+
+  const defaultWhatIf = useMemo(
+    () => getDefaultWhatIfChoices(hasPurifier, commuteMode),
+    [hasPurifier, commuteMode],
+  );
+
+  const [whatIf, setWhatIf] = useState<WhatIfChoices>(defaultWhatIf);
+
+  useEffect(() => {
+    setWhatIf(defaultWhatIf);
+  }, [defaultWhatIf]);
+
+  const impact = useMemo(() => {
+    if (state.profile && state.aqiData) {
+      return calculateImpactComparison(
+        state.aqiData.pm25,
+        state.profile.children,
+        state.profile.elderly,
+        state.profile.commuteMode,
+        state.profile.commuteDistanceKm,
+        state.profile.hasPurifier,
+        state.profile.cookingFuel,
+        whatIf,
+      );
+    }
+    return state.impact;
+  }, [state.profile, state.aqiData, state.impact, whatIf]);
+
+  const toggleBool = useCallback(
+    (key: 'shiftOutdoorsIndoors' | 'ventilateCooking' | 'usePurifierAtHome' | 'switchToMetro') => {
+      setWhatIf((prev) => ({ ...prev, [key]: !prev[key] }));
+    },
+    [],
+  );
+
+  const setMaskType = useCallback((maskType: MaskType) => {
+    setWhatIf((prev) => ({ ...prev, maskType }));
+  }, []);
+
+  const resetWhatIf = useCallback(() => {
+    setWhatIf(defaultWhatIf);
+  }, [defaultWhatIf]);
+
+  const canSwitchCommute = Boolean(
+    state.profile && ['car', 'auto', 'twoWheeler'].includes(state.profile.commuteMode),
+  );
 
   if (!impact) {
     return (
@@ -75,7 +130,7 @@ const ImpactView = React.memo(function ImpactView() {
     <div className="space-y-4">
       <h2 className="text-2xl font-bold text-gray-900">{t.impact.title}</h2>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3" aria-live="polite">
         <div className="card bg-green-50 border-green-300 text-center">
           <p className="text-sm font-medium text-green-900">{t.impact.saved}</p>
           <p className="text-2xl font-bold text-green-950">{Math.round(impact.totalSaved)}</p>
@@ -97,6 +152,105 @@ const ImpactView = React.memo(function ImpactView() {
           </p>
         </div>
       </div>
+
+      {state.profile && state.aqiData && (
+        <section className="card space-y-4" aria-label={t.impact.whatIfTitle}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900">{t.impact.whatIfTitle}</h3>
+              <p className="text-xs text-gray-700">{t.impact.whatIfSubtitle}</p>
+            </div>
+            <button
+              type="button"
+              className="btn-secondary !px-3 !py-1.5 text-xs"
+              onClick={resetWhatIf}
+            >
+              {t.impact.whatIfReset}
+            </button>
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold text-gray-800 mb-2">{t.impact.whatIfMaskLabel}</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {MASK_TYPES.map((mask) => (
+                <button
+                  key={mask}
+                  type="button"
+                  onClick={() => setMaskType(mask)}
+                  aria-pressed={whatIf.maskType === mask}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold min-h-[44px] transition-colors ${
+                    whatIf.maskType === mask
+                      ? 'border-blue-700 bg-blue-50 text-blue-950'
+                      : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
+                  }`}
+                >
+                  {t.masks[mask]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => toggleBool('shiftOutdoorsIndoors')}
+              aria-pressed={whatIf.shiftOutdoorsIndoors}
+              className={`p-3 rounded-lg border text-left text-xs font-semibold min-h-[44px] transition-colors ${
+                whatIf.shiftOutdoorsIndoors
+                  ? 'border-green-700 bg-green-50 text-green-950'
+                  : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
+              }`}
+            >
+              {whatIf.shiftOutdoorsIndoors ? '✓ ' : ''}
+              {t.impact.whatIfShiftLabel}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleBool('ventilateCooking')}
+              aria-pressed={whatIf.ventilateCooking}
+              className={`p-3 rounded-lg border text-left text-xs font-semibold min-h-[44px] transition-colors ${
+                whatIf.ventilateCooking
+                  ? 'border-green-700 bg-green-50 text-green-950'
+                  : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
+              }`}
+            >
+              {whatIf.ventilateCooking ? '✓ ' : ''}
+              {t.impact.whatIfVentilateLabel}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleBool('usePurifierAtHome')}
+              aria-pressed={whatIf.usePurifierAtHome}
+              className={`p-3 rounded-lg border text-left text-xs font-semibold min-h-[44px] transition-colors ${
+                whatIf.usePurifierAtHome
+                  ? 'border-green-700 bg-green-50 text-green-950'
+                  : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
+              }`}
+            >
+              {whatIf.usePurifierAtHome ? '✓ ' : ''}
+              {t.impact.whatIfPurifierLabel}
+            </button>
+
+            {canSwitchCommute && (
+              <button
+                type="button"
+                onClick={() => toggleBool('switchToMetro')}
+                aria-pressed={whatIf.switchToMetro}
+                className={`p-3 rounded-lg border text-left text-xs font-semibold min-h-[44px] transition-colors ${
+                  whatIf.switchToMetro
+                    ? 'border-blue-700 bg-blue-50 text-blue-950'
+                    : 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50'
+                }`}
+              >
+                {whatIf.switchToMetro ? '✓ ' : ''}
+                {t.impact.whatIfMetroLabel}
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="card" aria-label={t.impact.perChoiceTitle}>
         <h3 className="text-lg font-bold text-gray-900 mb-3">{t.impact.perChoiceTitle}</h3>

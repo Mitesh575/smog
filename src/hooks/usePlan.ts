@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { formatHourRange } from '../lib/aqi';
 import { useAppContext } from '../context/AppContext';
 import { fetchPlan } from '../lib/gemini';
 import { calculateImpactComparison } from '../lib/impact';
@@ -64,6 +65,14 @@ export function usePlan() {
             exposureSaved: computedImpact.totalSaved,
             co2Saved: computedImpact.co2Saved,
           },
+          ...(state.aqiData.forecast
+            ? {
+                forecastWindow: {
+                  bestWindow: `${formatHourRange(state.aqiData.forecast.bestWindow.startTime, state.aqiData.forecast.bestWindow.endTime)} (avg US AQI ${state.aqiData.forecast.bestWindow.avgAqi})`,
+                  peakWindow: `${formatHourRange(state.aqiData.forecast.peakWindow.startTime, state.aqiData.forecast.peakWindow.endTime)} (avg US AQI ${state.aqiData.forecast.peakWindow.avgAqi})`,
+                },
+              }
+            : {}),
         },
         abortRef.current.signal,
       );

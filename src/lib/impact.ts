@@ -94,6 +94,31 @@ export interface TimelineEntry {
   savedExposure: number;
 }
 
+/** User-configurable What-If levers for interactive impact exploration. */
+export interface WhatIfChoices {
+  maskType: MaskType;
+  shiftOutdoorsIndoors: boolean;
+  ventilateCooking: boolean;
+  usePurifierAtHome: boolean;
+  switchToMetro: boolean;
+}
+
+/**
+ * Build default What-If choices matching the recommended plan.
+ */
+export function getDefaultWhatIfChoices(
+  hasPurifier: boolean,
+  commuteMode: CommuteMode,
+): WhatIfChoices {
+  return {
+    maskType: 'n95',
+    shiftOutdoorsIndoors: true,
+    ventilateCooking: true,
+    usePurifierAtHome: hasPurifier,
+    switchToMetro: ['car', 'auto', 'twoWheeler'].includes(commuteMode),
+  };
+}
+
 /** Side-by-side impact comparison computed purely in code. */
 export interface ImpactComparison {
   withoutPlan: ExposureScenario;
@@ -302,18 +327,29 @@ export function buildOptimizedSchedule(
   commuteMode: CommuteMode,
   hasPurifier: boolean,
   cookingFuel: CookingFuel,
+  whatIf?: Partial<WhatIfChoices>,
 ): ActivitySegment[] {
-  const indoorEnv: EnvironmentType = hasPurifier ? 'indoorsWithPurifier' : 'indoorsNoPurifier';
+  const effectivePurifier = whatIf?.usePurifierAtHome ?? hasPurifier;
+  const maskType = whatIf?.maskType ?? 'n95';
+  const shiftOutdoors = whatIf?.shiftOutdoorsIndoors ?? true;
+  const ventilateCooking = whatIf?.ventilateCooking ?? true;
+
+  const indoorEnv: EnvironmentType = effectivePurifier ? 'indoorsWithPurifier' : 'indoorsNoPurifier';
   const commuteEnv = getCommuteEnvironment(commuteMode);
   const baseCookingPm25 = COOKING_PM25_ADDITION[cookingFuel] ?? 0;
-  const reducedCookingPm25 = baseCookingPm25 * COOKING_VENTILATION_REDUCTION_FACTOR;
-  const shiftedOutdoorHours = Math.max(
-    DEFAULT_SCHEDULE.outdoorOtherHours - OUTDOOR_TIME_REDUCTION_HOURS,
-    MIN_OUTDOOR_OTHER_HOURS,
-  );
+  const cookingPm25 = ventilateCooking
+    ? baseCookingPm25 * COOKING_VENTILATION_REDUCTION_FACTOR
+    : baseCookingPm25;
+
+  const shiftedOutdoorHours = shiftOutdoors
+    ? Math.max(
+        DEFAULT_SCHEDULE.outdoorOtherHours - OUTDOOR_TIME_REDUCTION_HOURS,
+        MIN_OUTDOOR_OTHER_HOURS,
+      )
+    : DEFAULT_SCHEDULE.outdoorOtherHours;
   const movedIndoorHours = round2(DEFAULT_SCHEDULE.outdoorOtherHours - shiftedOutdoorHours);
 
-  return [
+  const segments: ActivitySegment[] = [
     {
       activityKey: 'sleep',
       activity: 'Sleep',
@@ -322,28 +358,34 @@ export function buildOptimizedSchedule(
       environment: indoorEnv,
     },
     {
-      activityKey: 'commuteMasked',
-      activity: 'Commute (with N95 mask)',
+      activityKey: maskType === 'none' ? 'commute' : 'commuteMasked',
+      activity: maskType === 'none' ? 'Commute' : 'Commute (with mask)',
       period: 'morning',
       hours: DEFAULT_SCHEDULE.outdoorCommuteHours,
       environment: commuteEnv,
-      maskType: 'n95',
+      maskType,
     },
     {
-      activityKey: 'outdoorActivitiesMasked',
-      activity: 'Outdoor activities (with N95 mask)',
+      activityKey: maskType === 'none' ? 'outdoorActivities' : 'outdoorActivitiesMasked',
+      activity: maskType === 'none' ? 'Outdoor activities' : 'Outdoor activities (with mask)',
       period: 'daytime',
       hours: shiftedOutdoorHours,
       environment: 'outdoors',
-      maskType: 'n95',
+      maskType,
     },
-    {
+  ];
+
+  if (movedIndoorHours > 0) {
+    segments.push({
       activityKey: 'movedIndoors',
       activity: 'Moved indoors (instead of outdoors)',
       period: 'daytime',
       hours: movedIndoorHours,
       environment: indoorEnv,
-    },
+    });
+  }
+
+  segments.push(
     {
       activityKey: 'workIndoors',
       activity: 'Work/school (indoors)',
@@ -352,12 +394,12 @@ export function buildOptimizedSchedule(
       environment: indoorEnv,
     },
     {
-      activityKey: 'cookingVentilated',
-      activity: 'Cooking (with exhaust/ventilation)',
+      activityKey: ventilateCooking ? 'cookingVentilated' : 'cooking',
+      activity: ventilateCooking ? 'Cooking (with exhaust/ventilation)' : 'Cooking',
       period: 'evening',
       hours: COOKING_HOURS,
       environment: indoorEnv,
-      cookingAddition: reducedCookingPm25,
+      cookingAddition: cookingPm25,
     },
     {
       activityKey: 'homeOther',
@@ -366,7 +408,9 @@ export function buildOptimizedSchedule(
       hours: DEFAULT_SCHEDULE.indoorHomeHours - COOKING_HOURS,
       environment: indoorEnv,
     },
-  ];
+  );
+
+  return segments;
 }
 
 /**
@@ -576,18 +620,21 @@ export function calculateImpactComparison(
   commuteDistanceKm: number,
   hasPurifier: boolean,
   cookingFuel: CookingFuel,
+  whatIf?: Partial<WhatIfChoices>,
 ): ImpactComparison {
   const budgetTotal = calculateDailyBudget(children, elderly);
   const baselineSegments = buildBaselineSchedule(commuteMode, hasPurifier, cookingFuel);
-  const optimizedSegments = buildOptimizedSchedule(commuteMode, hasPurifier, cookingFuel);
+  const optimizedSegments = buildOptimizedSchedule(commuteMode, hasPurifier, cookingFuel, whatIf);
 
   const withoutPlan = calculateDailyExposure(pm25, baselineSegments, 'Your day without changes');
   const withPlan = calculateDailyExposure(pm25, optimizedSegments, 'Your day with this plan');
   const totalSaved = round2(Math.max(0, withoutPlan.totalExposure - withPlan.totalExposure));
 
-  const co2Saved = ['car', 'auto', 'twoWheeler'].includes(commuteMode)
-    ? calculateCo2Savings(commuteMode, 'metro', commuteDistanceKm)
-    : 0;
+  const switchToMetro = whatIf?.switchToMetro ?? ['car', 'auto', 'twoWheeler'].includes(commuteMode);
+  const co2Saved =
+    switchToMetro && ['car', 'auto', 'twoWheeler'].includes(commuteMode)
+      ? calculateCo2Savings(commuteMode, 'metro', commuteDistanceKm)
+      : 0;
 
   const choiceSavings = calculateChoiceSavings(
     pm25,

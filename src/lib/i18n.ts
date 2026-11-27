@@ -98,6 +98,11 @@ const translations = {
       statusModerate: 'Moderate — room for improvement',
       statusNearLimit: 'Near your daily limit — take precautions',
       statusOver: 'Over budget — reduce exposure urgently',
+      forecastTitle: 'Today’s 24-Hour Air Windows',
+      bestWindow: 'Cleanest outdoor window',
+      peakWindow: 'Peak smog window (stay indoors)',
+      avgAqiLabel: 'Avg US AQI',
+      forecastNote: 'From today’s Open-Meteo 24h hourly forecast (local time).',
     },
 
     plan: {
@@ -171,6 +176,14 @@ const translations = {
       grams: 'g CO₂',
       perDay: 'per day',
       noData: 'Open your Dashboard and build a plan to see your personalized impact.',
+      whatIfTitle: 'Try What-If Choices',
+      whatIfSubtitle: 'Toggle habits below to see your live exposure and CO₂ savings change.',
+      whatIfMaskLabel: 'Mask on commute & outdoors',
+      whatIfShiftLabel: 'Move 30 min outdoors to indoors',
+      whatIfVentilateLabel: 'Ventilate kitchen while cooking',
+      whatIfPurifierLabel: 'Use HEPA air purifier at home',
+      whatIfMetroLabel: 'Switch commute to Metro',
+      whatIfReset: 'Reset to plan defaults',
     },
 
     community: {
@@ -312,6 +325,11 @@ const translations = {
       statusModerate: 'मध्यम — सुधार की गुंजाइश',
       statusNearLimit: 'दैनिक सीमा के करीब — सावधानी बरतें',
       statusOver: 'बजट से अधिक — तुरंत एक्सपोज़र कम करें',
+      forecastTitle: 'आज के 24-घंटे के एयर विंडो',
+      bestWindow: 'बाहर जाने का सबसे साफ समय',
+      peakWindow: 'सबसे अधिक स्मॉग समय (अंदर रहें)',
+      avgAqiLabel: 'औसत US AQI',
+      forecastNote: 'आज के Open-Meteo 24-घंटे के पूर्वानुमान पर आधारित (स्थानीय समय)।',
     },
 
     plan: {
@@ -385,6 +403,14 @@ const translations = {
       grams: 'ग्राम CO₂',
       perDay: 'प्रति दिन',
       noData: 'व्यक्तिगत प्रभाव देखने के लिए डैशबोर्ड से अपनी योजना बनाएं।',
+      whatIfTitle: 'विकल्प आज़माएं (What-If)',
+      whatIfSubtitle: 'अपना लाइव एक्सपोज़र और CO₂ बचत देखने के लिए नीचे विकल्प बदलें।',
+      whatIfMaskLabel: 'यात्रा और बाहर मास्क चुनें',
+      whatIfShiftLabel: '30 मिनट बाहर से अंदर शिफ्ट करें',
+      whatIfVentilateLabel: 'खाना बनाते समय वेंटिलेशन चलाएं',
+      whatIfPurifierLabel: 'घर पर HEPA एयर प्यूरिफायर चलाएं',
+      whatIfMetroLabel: 'यात्रा को मेट्रो में बदलें',
+      whatIfReset: 'डिफ़ॉल्ट पर रीसेट करें',
     },
 
     community: {

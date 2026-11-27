@@ -95,6 +95,9 @@ export const CO2_PER_KM: Record<CommuteMode, number> = {
 /** Commute days per week used for weekly CO2 savings (approximation). */
 export const COMMUTE_DAYS_PER_WEEK = 5;
 
+/** Hours in each sliding forecast window for best/peak outdoor timing. */
+export const FORECAST_WINDOW_HOURS = 2;
+
 /** Days per week used for weekly exposure savings (approximation). */
 export const DAYS_PER_WEEK = 7;
 

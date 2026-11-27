@@ -126,12 +126,12 @@ All assumptions are surfaced with human-readable labels (English and Hindi) insi
 
 | Brief Requirement | Implementing Feature | Primary Files |
 | --- | --- | --- |
-| **Location-tailored** | Debounced Open-Meteo city autocomplete + live `us_aqi` & `pm2_5` with 15-min cache | `src/lib/aqi.ts`, `src/components/Onboarding.tsx`, `src/components/Dashboard.tsx` |
+| **Location-tailored** | Debounced Open-Meteo city autocomplete + live `us_aqi`, `pm2_5`, and 24h hourly cleanest/peak windows (`15-min` cache) | `src/lib/aqi.ts`, `src/components/Onboarding.tsx`, `src/components/Dashboard.tsx` |
 | **Lifestyle-tailored** | 5-tap onboarding (city, adults/kids/elderly, commute mode & distance, purifier, cooking fuel, EN/HI) | `src/components/Onboarding.tsx`, `src/context/AppContext.tsx` |
 | **Low-emission routines** | Morning/daytime/evening schedule shifts & commute alternatives with code-computed CO₂ savings | `src/lib/impact.ts`, `src/components/PlanView.tsx`, `server/index.ts` |
 | **Indoor air hacks** | Low-cost-first indoor hacks (damp mopping, door seals, kitchen exhaust) + purifier/ventilation math | `src/components/PlanView.tsx`, `server/index.ts`, `src/lib/impact.ts` |
 | **Sustainable alternatives** | Metro/bus/walk/cycle and electric cooking alternatives with CO₂ and PM2.5 comparisons | `src/lib/config.ts`, `src/lib/impact.ts`, `src/components/PlanView.tsx` |
-| **Direct impact explanation** | Per-choice savings, 4-period with/without-plan timeline, assumptions expander, plain-language AI summary | `src/lib/impact.ts`, `src/components/ImpactView.tsx`, `src/components/PlanView.tsx` |
+| **Direct impact explanation** | Per-choice savings, interactive What-If toggles, 4-period with/without-plan timeline, assumptions expander, plain-language AI summary | `src/lib/impact.ts`, `src/components/ImpactView.tsx`, `src/components/PlanView.tsx` |
 | **Safe fallbacks & disclaimers** | 1-retry Gemini validation + EN/HI static fallback plans + medical disclaimer in UI & responses | `server/index.ts`, `src/lib/schema.ts`, `src/App.tsx` |
 
 ---
@@ -140,14 +140,14 @@ All assumptions are surfaced with human-readable labels (English and Hindi) insi
 
 ### Automated Tests & Coverage
 All tests run with `npm run test:coverage`:
-- **Test Suites:** 10 passed (48 tests total) covering:
-  - Impact math & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, CO₂ daily/weekly savings, optional HEPA scenario, budget tiers)
+- **Test Suites:** 10 passed (51 tests total) covering:
+  - Impact math & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, CO₂ daily/weekly savings, optional HEPA scenario, `WhatIfChoices`, budget tiers)
   - Zod schema validation for valid and malformed Gemini outputs & API payloads
-  - Mocked `fetch` tests for Open-Meteo AQI/Geocoding and `/api/plan` + `/api/chat` caching & error handling
+  - Mocked `fetch` tests for Open-Meteo AQI/Geocoding, 24h hourly forecast windows, and `/api/plan` + `/api/chat` caching & error handling
   - Express server integration tests via `supertest` (400 validation, 1-retry + fallback, no-houseplants & empty-precautions rules, delimiter sanitization, 429 rate limiting)
-  - React Testing Library component flows (`Onboarding`, `Dashboard` states, `PlanView`, `ImpactView`, `CommunityCard`, `Chat`)
+  - React Testing Library component flows (`Onboarding`, `Dashboard` states + forecast windows, `PlanView`, `ImpactView` + interactive What-If toggles, `CommunityCard`, `Chat`)
   - `jest-axe` WCAG 2.1 AA accessibility checks
-- **Measured V8 Coverage:** `89.25%` statements / lines, `74.77%` branches, `81.94%` functions (`src/lib/` at `97.76%`, `src/components/` at `95.28%`).
+- **Measured V8 Coverage:** `89.81%` statements / lines, `77.75%` branches, `79.51%` functions (`src/lib/` at `97.92%`, `src/components/` at `95.39%`).
 - **Lint & Build:** `npm run lint` (0 errors, 0 warnings) and `npm run build` (`tsc --noEmit`, `tsc -p tsconfig.server.json --noEmit`, `vite build`) pass cleanly.
 
 ### `npm audit` Summary

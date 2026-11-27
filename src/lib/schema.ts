@@ -55,6 +55,12 @@ export const planRequestSchema = z.object({
       co2Saved: z.number().min(0).max(500000),
     })
     .optional(),
+  forecastWindow: z
+    .object({
+      bestWindow: z.string().trim().max(100),
+      peakWindow: z.string().trim().max(100),
+    })
+    .optional(),
 });
 
 /** Validated request payload for POST /api/chat. */

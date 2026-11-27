@@ -95,5 +95,11 @@ describe('PlanView & ImpactView', () => {
     expect(screen.getByText(/Piped Natural Gas/i)).toBeInTheDocument();
     expect(screen.queryByText(/indoorsWithPurifier/)).not.toBeInTheDocument();
     expect(screen.queryByText(/piped_gas/)).not.toBeInTheDocument();
+
+    // Interactive What-If toggles recalculate live savings
+    expect(screen.getByText(/Try What-If Choices/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Use HEPA air purifier at home/i }));
+    // Turning on HEPA purifier increases daily saved exposure above baseline 222
+    expect(screen.queryByText('222')).not.toBeInTheDocument();
   });
 });

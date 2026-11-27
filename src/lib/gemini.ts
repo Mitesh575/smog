@@ -55,6 +55,7 @@ export async function fetchPlan(
     cookingFuel: CookingFuel;
     language: 'en' | 'hi';
     computedSummary?: PlanRequest['computedSummary'];
+    forecastWindow?: PlanRequest['forecastWindow'];
   },
   signal?: AbortSignal,
 ): Promise<DailyPlan> {

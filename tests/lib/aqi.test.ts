@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { classifyAqi, clearAqiCache, fetchAqiData, searchCities } from '../../src/lib/aqi';
+import {
+  classifyAqi,
+  clearAqiCache,
+  computeDailyWindows,
+  fetchAqiData,
+  formatHourRange,
+  searchCities,
+} from '../../src/lib/aqi';
 
 describe('classifyAqi', () => {
   it('classifies all US EPA breakpoints accurately', () => {
@@ -45,6 +52,33 @@ describe('fetchAqiData', () => {
     expect(String(fetchSpy.mock.calls[0][0])).toContain('current=us_aqi%2Cpm2_5');
     expect(first).toEqual(second);
     expect(first.category.label).toBe('Unhealthy for Sensitive Groups');
+  });
+
+  it('parses hourly forecast into cleanest and peak 2h windows', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          current: { us_aqi: 150, pm2_5: 55, time: '2026-11-27T10:00' },
+          hourly: {
+            time: [
+              '2026-11-27T07:00',
+              '2026-11-27T08:00',
+              '2026-11-27T14:00',
+              '2026-11-27T15:00',
+            ],
+            us_aqi: [210, 200, 80, 76],
+            pm2_5: [130, 120, 26, 24],
+          },
+        }),
+    } as Response);
+
+    const data = await fetchAqiData(13.08, 80.27);
+    expect(data.forecast?.bestWindow.avgAqi).toBe(78);
+    expect(formatHourRange(data.forecast!.bestWindow.startTime, data.forecast!.bestWindow.endTime)).toBe(
+      '14:00 – 16:00',
+    );
+    expect(data.forecast?.peakWindow.avgAqi).toBe(205);
   });
 
   it('throws on HTTP error, invalid format, or abort', async () => {
@@ -99,5 +133,14 @@ describe('searchCities', () => {
       status: 500,
     } as Response);
     await expect(searchCities('Delhi')).rejects.toThrow('Geocoding API error');
+  });
+});
+
+describe('computeDailyWindows', () => {
+  it('returns undefined when fewer than 2 hourly points exist', () => {
+    expect(computeDailyWindows([])).toBeUndefined();
+    expect(
+      computeDailyWindows([{ time: '2026-11-27T10:00', usAqi: 100, pm25: 35 }]),
+    ).toBeUndefined();
   });
 });
