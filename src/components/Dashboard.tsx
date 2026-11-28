@@ -3,8 +3,8 @@ import { useAppContext } from '../context/AppContext';
 import { useAqi } from '../hooks/useAqi';
 import { usePlan } from '../hooks/usePlan';
 import { useProfile } from '../hooks/useProfile';
-import { formatHourRange, type CityResult } from '../lib/aqi';
-import { AQI_BREAKPOINTS, AQI_SCALE_NOTE, WHO_PM25_24H_GUIDELINE } from '../lib/config';
+import type { CityResult } from '../lib/aqi';
+import { AQI_BREAKPOINTS } from '../lib/config';
 import { getTranslations } from '../lib/i18n';
 import {
   calculateDailyBudget,
@@ -16,7 +16,12 @@ import AirClarityVisual from './AirClarityVisual';
 import AqiGuideCard from './AqiGuideCard';
 import CityMapCard from './CityMapCard';
 import CityPicker from './CityPicker';
-import HourlyForecastChart from './HourlyForecastChart';
+import {
+  DailyBudgetCard,
+  ForecastSection,
+  LiveAqiHeroCard,
+  MemberRiskCard,
+} from './DashboardCards';
 
 function getLocalizedBudgetStatus(
   percentage: number,
@@ -35,27 +40,9 @@ function getLocalizedBudgetStatus(
   }
 }
 
-function getProgressBarColor(percentage: number): string {
-  if (percentage > 100) return '#b91c1c';
-  if (percentage > 80) return '#b45309';
-  return '#15803d';
-}
-
-function formatReadingTime(isoTimestamp: string): string {
-  const match = isoTimestamp.match(/T(\d{2}:\d{2})/);
-  return match ? match[1] : isoTimestamp;
-}
-
-const RISK_BADGE_STYLES: Record<'safe' | 'moderate' | 'nearLimit' | 'over', string> = {
-  safe: 'bg-green-100 text-green-900 border-green-300',
-  moderate: 'bg-amber-100 text-amber-900 border-amber-300',
-  nearLimit: 'bg-orange-100 text-orange-900 border-orange-300',
-  over: 'bg-red-100 text-red-900 border-red-300',
-};
-
 /**
- * Live AQI, PM2.5, 24h forecast chart & windows, member risk split,
- * US EPA AQI scale legend, and household daily budget dashboard.
+ * Live AQI dashboard with inline city switching, beginner guide, OpenStreetMap pin,
+ * Member Risk Split, 24h forecast, atmospheric clarity SVG, and EPA scale reference.
  */
 const Dashboard = React.memo(function Dashboard() {
   const { state } = useAppContext();
@@ -64,6 +51,8 @@ const Dashboard = React.memo(function Dashboard() {
   const { generatePlan, isGenerating } = usePlan();
   const [isChangingCity, setIsChangingCity] = useState(false);
   const [cityDraft, setCityDraft] = useState('');
+
+  const t = useMemo(() => getTranslations(state.preferredLanguage), [state.preferredLanguage]);
 
   const openCitySwitcher = useCallback(() => {
     setCityDraft('');
@@ -90,8 +79,6 @@ const Dashboard = React.memo(function Dashboard() {
     },
     [state.profile, saveProfile],
   );
-
-  const t = useMemo(() => getTranslations(state.preferredLanguage), [state.preferredLanguage]);
 
   const budget = useMemo(() => {
     if (!state.profile) return 0;
@@ -213,94 +200,7 @@ const Dashboard = React.memo(function Dashboard() {
 
         {citySwitcherCard}
 
-        <div
-          className="card relative overflow-hidden pt-6"
-          role="region"
-          aria-label={t.dashboard.aqi}
-        >
-          {isLoading && !aqiData && (
-            <div className="text-center py-8" aria-live="polite">
-              <div
-                className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-700 mx-auto"
-                aria-hidden="true"
-              />
-              <p className="mt-3 text-gray-700">{t.dashboard.refreshing}</p>
-            </div>
-          )}
-
-          {aqiData && (
-            <>
-              <div
-                className="absolute top-0 left-0 right-0 h-1.5"
-                style={{ backgroundColor: aqiData.category.color }}
-                aria-hidden="true"
-              />
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-                <div className="sm:col-span-7 flex items-center gap-3.5">
-                  <div
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 border"
-                    style={{
-                      backgroundColor: `${aqiData.category.color}18`,
-                      borderColor: `${aqiData.category.color}40`,
-                    }}
-                    aria-hidden="true"
-                  >
-                    {aqiData.category.icon}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-baseline gap-2 flex-wrap">
-                      <span className="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums text-gray-900 leading-none">
-                        {Math.round(aqiData.usAqi)}
-                      </span>
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-600">
-                        {t.dashboard.aqi}
-                      </span>
-                    </div>
-                    <span
-                      className="inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold"
-                      style={{
-                        backgroundColor: aqiData.category.color,
-                        color: aqiData.category.textColor,
-                      }}
-                    >
-                      {aqiData.category.label}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="sm:col-span-5 rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-gray-700">
-                      {t.dashboard.pm25}
-                    </p>
-                    <p className="text-[11px] text-gray-600 mt-0.5">
-                      WHO 24h: {WHO_PM25_24H_GUIDELINE} {t.dashboard.ugm3}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-3xl font-bold tabular-nums text-gray-900 leading-none">
-                      {Math.round(aqiData.pm25)}
-                    </p>
-                    <p className="text-xs font-medium text-gray-600 mt-0.5">{t.dashboard.ugm3}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
-                <span>{AQI_SCALE_NOTE}</span>
-                <span>
-                  {t.dashboard.lastUpdated}: {formatReadingTime(aqiData.timestamp)}
-                </span>
-              </div>
-
-              {isLoading && (
-                <p className="text-xs text-blue-700 mt-2" aria-live="polite">
-                  {t.dashboard.refreshing}
-                </p>
-              )}
-            </>
-          )}
-        </div>
+        <LiveAqiHeroCard aqiData={aqiData} isLoading={isLoading} t={t.dashboard} />
       </section>
 
       <AqiGuideCard guide={t.guide} />
@@ -318,98 +218,17 @@ const Dashboard = React.memo(function Dashboard() {
       )}
 
       {aqiData && (
-        <section aria-label={t.dashboard.budget}>
-          <div className="card">
-            <h3 className="text-lg font-bold text-gray-900 mb-2">{t.dashboard.budget}</h3>
-            <div className="flex items-baseline justify-between mb-2">
-              <span className="text-3xl font-bold text-gray-900">{budget}</span>
-              <span className="text-sm font-medium text-gray-700">{t.dashboard.budgetUnit}</span>
-            </div>
-            <div
-              className="w-full bg-gray-200 rounded-full h-4 mb-2"
-              role="progressbar"
-              aria-valuenow={budgetUsed}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={t.dashboard.budgetUsed}
-            >
-              <div
-                className="h-4 rounded-full transition-all"
-                style={{
-                  width: `${Math.min(budgetUsed, 100)}%`,
-                  backgroundColor: getProgressBarColor(budgetUsed),
-                }}
-              />
-            </div>
-            <p className="text-sm font-medium text-gray-800">
-              {budgetUsed}% {t.dashboard.budgetUsed} — {budgetStatusText}
-            </p>
-            <p className="text-xs text-gray-700 mt-2">{t.dashboard.budgetFormula}</p>
-          </div>
-        </section>
+        <DailyBudgetCard
+          budget={budget}
+          budgetUsed={budgetUsed}
+          statusText={budgetStatusText}
+          t={t.dashboard}
+        />
       )}
 
-      {memberSplit.length > 0 && (
-        <section className="card" aria-label={t.dashboard.memberRiskTitle}>
-          <h3 className="text-base font-bold text-gray-900 mb-1">{t.dashboard.memberRiskTitle}</h3>
-          <p className="text-xs text-gray-700 mb-3">{t.dashboard.memberRiskSubtitle}</p>
-          <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {memberSplit.map((entry) => (
-              <li
-                key={entry.group}
-                className={`rounded-lg border p-2.5 text-xs ${RISK_BADGE_STYLES[entry.statusKey]}`}
-              >
-                <p className="font-bold">{t.dashboard.memberGroups[entry.group]}</p>
-                <p className="text-base font-bold mt-0.5">{entry.budgetUsedPct}%</p>
-                <p className="mt-0.5">
-                  {Math.round(entry.budgetTotal)} {t.dashboard.budgetUnit}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {memberSplit.length > 0 && <MemberRiskCard entries={memberSplit} t={t.dashboard} />}
 
-      {aqiData?.forecast && (
-        <section className="card" aria-label={t.dashboard.forecastTitle}>
-          <h3 className="text-lg font-bold text-gray-900 mb-3">{t.dashboard.forecastTitle}</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-lg border border-green-300 bg-green-50 p-3">
-              <p className="text-xs font-semibold text-green-900">{t.dashboard.bestWindow}</p>
-              <p className="text-lg font-bold text-green-950 mt-0.5">
-                {formatHourRange(
-                  aqiData.forecast.bestWindow.startTime,
-                  aqiData.forecast.bestWindow.endTime,
-                )}
-              </p>
-              <p className="text-xs text-green-900 mt-1">
-                {t.dashboard.avgAqiLabel}: {Math.round(aqiData.forecast.bestWindow.avgAqi)}
-              </p>
-            </div>
-            <div className="rounded-lg border border-red-300 bg-red-50 p-3">
-              <p className="text-xs font-semibold text-red-900">{t.dashboard.peakWindow}</p>
-              <p className="text-lg font-bold text-red-950 mt-0.5">
-                {formatHourRange(
-                  aqiData.forecast.peakWindow.startTime,
-                  aqiData.forecast.peakWindow.endTime,
-                )}
-              </p>
-              <p className="text-xs text-red-900 mt-1">
-                {t.dashboard.avgAqiLabel}: {Math.round(aqiData.forecast.peakWindow.avgAqi)}
-              </p>
-            </div>
-          </div>
-
-          <HourlyForecastChart
-            hourly={aqiData.forecast.hourly}
-            title={t.dashboard.hourlyChartTitle}
-            bestStartTime={aqiData.forecast.bestWindow.startTime}
-            peakStartTime={aqiData.forecast.peakWindow.startTime}
-          />
-
-          <p className="text-xs text-gray-700 mt-2">{t.dashboard.forecastNote}</p>
-        </section>
-      )}
+      {aqiData?.forecast && <ForecastSection forecast={aqiData.forecast} t={t.dashboard} />}
 
       {aqiData && (
         <button

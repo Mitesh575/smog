@@ -53,7 +53,8 @@ smog-budget/
 ├── src/
 │   ├── components/
 │   │   ├── Onboarding.tsx          # 5-step household setup + quick-save when returning to edit
-│   │   ├── Dashboard.tsx           # Live US AQI, PM2.5, inline Change City, Member Risk Split, budget
+│   │   ├── Dashboard.tsx           # Live US AQI, PM2.5, inline Change City, 24h forecast & budget
+│   │   ├── DashboardCards.tsx      # Extracted Dashboard sub-cards (hero, budget, risk split, forecast)
 │   │   ├── AqiGuideCard.tsx        # Collapsible beginner guide to AQI, PM2.5, budget & emoji signs
 │   │   ├── CityPicker.tsx          # Reusable accessible city search, clear button & 1-tap presets
 │   │   ├── HourlyForecastChart.tsx # Pure accessible 24-hour SVG bar chart of US AQI
@@ -61,6 +62,7 @@ smog-budget/
 │   │   ├── CityMapCard.tsx         # OpenStreetMap pin card for selected coordinates & full reload on switch
 │   │   ├── PlanView.tsx            # Validated Gemini routines + code-computed impact badges
 │   │   ├── ImpactView.tsx          # Per-choice savings, What-If toggles, timeline, assumptions
+│   │   ├── ImpactCards.tsx         # Extracted ImpactView cards (stat tiles, toggle buttons, breakdown, table)
 │   │   ├── CommunityCard.tsx       # One-tap share/copy & downloadable PNG neighborhood card
 │   │   └── Chat.tsx                # Follow-up Q&A grounded in live AQI, budget & household
 │   ├── context/
@@ -76,11 +78,14 @@ smog-budget/
 │       ├── impact.ts               # Pure functions for budget, exposure, risk split, CO2, timeline
 │       ├── schema.ts               # Zod schemas for Gemini JSON, API payloads & localStorage
 │       ├── gemini.ts               # Client calls to /api/plan & /api/chat + 30-min cache
-│       └── i18n.ts                 # Full English (en), Hindi (hi) & Tamil (ta) UI translations
+│       ├── i18n.ts                 # Localization helpers & localized assumption formatter
+│       └── locales/                # Per-language UI translation dictionaries (en.ts, hi.ts, ta.ts)
 ├── api/
 │   └── [...route].ts            # Vercel serverless adapter wrapping the Express app
 ├── server/
-│   └── index.ts                 # Express proxy: helmet CSP, CORS, rate limit, Zod, retry + fallback
+│   ├── index.ts                 # Express proxy: helmet CSP, CORS, rate limit, Zod validation & Gemini calls
+│   ├── prompts.ts               # Safe prompt builders & <<<USER_DATA>>> control-character sanitization
+│   └── fallbacks.ts             # Localized EN/HI/TA static fallback plans & chat replies
 ├── vercel.json                  # Vite SPA rewrites + /api/* routing configuration
 └── tests/
     ├── lib/                     # Pure math, schema, AQI & Gemini client tests
@@ -152,15 +157,15 @@ All assumptions are surfaced with human-readable labels (English, Hindi, and Tam
 
 ### Automated Tests & Coverage
 All tests run with `npm run test:coverage`:
-- **Test Suites:** 11 passed (62 tests total) covering:
-  - Impact math & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, Member Risk Split, CO₂ daily/weekly savings, optional HEPA scenario, `WhatIfChoices`, budget tiers)
+- **Test Suites:** 11 passed (63 tests total) covering:
+  - Impact math, localized assumption formatting (`en`/`hi`/`ta`), & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, Member Risk Split, CO₂ daily/weekly savings, optional HEPA scenario, `WhatIfChoices`, budget tiers)
   - Zod schema validation for valid and malformed Gemini outputs, API payloads, and `localStorage` profiles
   - Mocked `fetch` tests for Open-Meteo AQI/Geocoding, 24h hourly forecast windows, and `/api/plan` + `/api/chat` caching & error handling
   - Custom hook tests (`useAqi`, `usePlan`, `useChat`) including budget-grounded chat payloads
   - Express server integration tests via `supertest` (400 validation, 1-retry + EN/HI/TA fallback, no-houseplants & empty-precautions rules, delimiter sanitization, 429 rate limiting)
   - React Testing Library component flows (`Onboarding` + quick cities + Tamil, `Dashboard` states + 24h SVG chart + `AirClarityVisual` + `CityMapCard` + Member Risk Split, `PlanView`, `ImpactView` + interactive What-If toggles, `CommunityCard` + PNG export button, `Chat`)
   - `jest-axe` WCAG 2.1 AA accessibility checks
-- **Measured V8 Coverage:** `96.35%` statements / lines, `79.21%` branches, `88.11%` functions (`src/lib/` at `97.54%`, `src/components/` at `96.91%`, `src/hooks/` at `83.33%`).
+- **Measured V8 Coverage:** `97.16%` statements / lines, `81.86%` branches, `88.57%` functions (`src/lib/` at `98.62%`, `src/lib/locales/` at `100%`, `src/components/` at `96.98%`, `src/hooks/` at `83.33%`).
 - **Lint & Build:** `npm run lint` (0 errors, 0 warnings) and `npm run build` (`tsc --noEmit`, `tsc -p tsconfig.server.json --noEmit`, `vite build`) pass cleanly.
 
 ### `npm audit` Summary

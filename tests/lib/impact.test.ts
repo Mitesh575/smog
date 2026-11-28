@@ -232,3 +232,23 @@ describe('schedules and status helpers', () => {
     expect(getBudgetStatus(150)).toContain('Over');
   });
 });
+
+describe('formatChoiceAssumption', () => {
+  const carNoPurifierChoices = calculateChoiceSavings(100, 'car', 8, false, 'lpg');
+  const metroPurifierChoices = calculateChoiceSavings(100, 'metro', 8, true, 'biomass');
+  const allChoices = [...carNoPurifierChoices, ...metroPurifierChoices];
+
+  it('formats all choice assumptions across en, hi, and ta locales', () => {
+    for (const lang of ['en', 'hi', 'ta'] as const) {
+      const formatted = allChoices.map((choice) => formatChoiceAssumption(choice, lang));
+      formatted.forEach((line) => expect(line.trim().length).toBeGreaterThan(10));
+      expect(formatted.some((line) => line.includes('90%'))).toBe(true);
+      expect(formatted.some((line) => line.includes('16'))).toBe(true);
+      expect(formatted.some((line) => line.includes('CO₂'))).toBe(true);
+    }
+    const purifierOwnedEn = metroPurifierChoices.find((c) => c.titleKey === 'purifier')!;
+    const purifierOptionalEn = carNoPurifierChoices.find((c) => c.titleKey === 'purifier')!;
+    expect(formatChoiceAssumption(purifierOwnedEn, 'en')).toContain('during 8h sleep');
+    expect(formatChoiceAssumption(purifierOptionalEn, 'en')).toContain('Optional scenario');
+  });
+});
