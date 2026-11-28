@@ -117,7 +117,8 @@ export const en = {
     hideMap: 'Hide Map',
     openOsmLink: 'Open in OpenStreetMap',
     clarityTitle: 'Air Clarity Comparison (Visual)',
-    claritySubtitle: 'Approximate particulate haze: ambient outdoor air vs. N95 / purifier protection.',
+    claritySubtitle:
+      'Approximate particulate haze: ambient outdoor air vs. N95 / purifier protection.',
     clarityOutdoorLabel: 'Outdoor Air',
     clarityProtectedLabel: 'With N95 / Purifier',
   },

@@ -24,10 +24,7 @@ import {
 } from './ImpactCards';
 
 type BoolWhatIfKey =
-  | 'shiftOutdoorsIndoors'
-  | 'ventilateCooking'
-  | 'usePurifierAtHome'
-  | 'switchToMetro';
+  'shiftOutdoorsIndoors' | 'ventilateCooking' | 'usePurifierAtHome' | 'switchToMetro';
 
 const MASK_TYPES: readonly MaskType[] = ['none', 'cloth', 'surgical', 'n95'];
 

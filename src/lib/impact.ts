@@ -4,7 +4,6 @@ import {
   BUDGET_STATUS_THRESHOLDS,
   CO2_PER_KM,
   COMMUTE_DAYS_PER_WEEK,
-  COMMUTE_ENVIRONMENT,
   COOKING_HOURS,
   COOKING_PM25_ADDITION,
   COOKING_VENTILATION_REDUCTION_FACTOR,
@@ -19,124 +18,27 @@ import {
   type EnvironmentType,
   type MaskType,
 } from './config';
+import {
+  round2,
+  type ActivitySegment,
+  type ChoiceSaving,
+  type ExposureBreakdown,
+  type ExposureScenario,
+  type ImpactComparison,
+  type MemberRiskEntry,
+  type TimelineEntry,
+  type WhatIfChoices,
+} from './impactTypes';
+import {
+  buildBaselineSchedule,
+  buildOptimizedSchedule,
+  getCommuteEnvironment,
+} from './impactSchedules';
 
-/** Activity identifier for localized timeline & breakdown rendering. */
-export type ActivityKey =
-  | 'sleep'
-  | 'commute'
-  | 'commuteMasked'
-  | 'outdoorActivities'
-  | 'outdoorActivitiesMasked'
-  | 'movedIndoors'
-  | 'workIndoors'
-  | 'cooking'
-  | 'cookingVentilated'
-  | 'homeOther';
+export * from './impactTypes';
+export { buildBaselineSchedule, buildOptimizedSchedule, getCommuteEnvironment };
 
-/** Activity segment in a daily schedule. */
-export interface ActivitySegment {
-  activityKey: ActivityKey;
-  activity: string;
-  period: 'morning' | 'daytime' | 'evening' | 'night';
-  hours: number;
-  environment: EnvironmentType;
-  maskType?: MaskType;
-  cookingAddition?: number;
-}
-
-/** Breakdown of a single activity's exposure. */
-export interface ExposureBreakdown {
-  activityKey: ActivityKey;
-  activity: string;
-  period: 'morning' | 'daytime' | 'evening' | 'night';
-  hours: number;
-  concentration: number;
-  exposure: number;
-}
-
-/** Full exposure scenario. */
-export interface ExposureScenario {
-  label: string;
-  totalExposure: number;
-  breakdown: ExposureBreakdown[];
-}
-
-/** Direct impact of an individual protective or low-emission choice. */
-export interface ChoiceSaving {
-  id: string;
-  titleKey: 'mask' | 'outdoorShift' | 'cooking' | 'purifier' | 'commute';
-  exposureSaved: number;
-  weeklyExposureSaved: number;
-  co2Saved: number;
-  weeklyCo2Saved: number;
-  isOptionalScenario?: boolean;
-  meta: {
-    maskHours?: number;
-    maskFiltrationPct?: number;
-    shiftHours?: number;
-    indoorFactor?: number;
-    cookingFuel?: CookingFuel;
-    cookingAdded?: number;
-    purifierHours?: number;
-    hasPurifier?: boolean;
-    commuteMode?: CommuteMode;
-    oneWayKm?: number;
-    roundTripKm?: number;
-  };
-}
-
-/** Period-by-period timeline entry comparing baseline vs plan. */
-export interface TimelineEntry {
-  period: 'morning' | 'daytime' | 'evening' | 'night';
-  hours: number;
-  withoutExposure: number;
-  withExposure: number;
-  savedExposure: number;
-}
-
-/** User-configurable What-If levers for interactive impact exploration. */
-export interface WhatIfChoices {
-  maskType: MaskType;
-  shiftOutdoorsIndoors: boolean;
-  ventilateCooking: boolean;
-  usePurifierAtHome: boolean;
-  switchToMetro: boolean;
-}
-
-/**
- * Build default What-If choices matching the recommended plan.
- */
-export function getDefaultWhatIfChoices(
-  hasPurifier: boolean,
-  commuteMode: CommuteMode,
-): WhatIfChoices {
-  return {
-    maskType: 'n95',
-    shiftOutdoorsIndoors: true,
-    ventilateCooking: true,
-    usePurifierAtHome: hasPurifier,
-    switchToMetro: ['car', 'auto', 'twoWheeler'].includes(commuteMode),
-  };
-}
-
-/** Side-by-side impact comparison computed purely in code. */
-export interface ImpactComparison {
-  withoutPlan: ExposureScenario;
-  withPlan: ExposureScenario;
-  totalSaved: number;
-  weeklySaved: number;
-  co2Saved: number;
-  weeklyCo2Saved: number;
-  budgetTotal: number;
-  budgetUsedWithout: number;
-  budgetUsedWith: number;
-  choiceSavings: ChoiceSaving[];
-  timeline: TimelineEntry[];
-}
-
-function round2(value: number): number {
-  return Math.round(value * 100) / 100;
-}
+const LOWER_EMISSION_MODES: ReadonlyArray<CommuteMode> = ['car', 'auto', 'twoWheeler'];
 
 /**
  * Calculate the daily PM2.5 exposure budget for a household.
@@ -242,178 +144,6 @@ export function calculateDailyExposure(
 }
 
 /**
- * Resolve the commute environment factor type.
- * Open commute modes (twoWheeler, walk, cycle, auto, bus, metro) use 1.0; only car uses 0.6.
- */
-export function getCommuteEnvironment(commuteMode: CommuteMode): EnvironmentType {
-  return COMMUTE_ENVIRONMENT[commuteMode] ?? 'outdoors';
-}
-
-/**
- * Build the baseline ("without changes") 24-hour schedule for a household.
- *
- * @param commuteMode - Household primary commute mode
- * @param hasPurifier - Whether household uses an air purifier
- * @param cookingFuel - Household primary cooking fuel
- * @returns Baseline 24h activity segments
- */
-export function buildBaselineSchedule(
-  commuteMode: CommuteMode,
-  hasPurifier: boolean,
-  cookingFuel: CookingFuel,
-): ActivitySegment[] {
-  const indoorEnv: EnvironmentType = hasPurifier ? 'indoorsWithPurifier' : 'indoorsNoPurifier';
-  const commuteEnv = getCommuteEnvironment(commuteMode);
-  const cookingPm25 = COOKING_PM25_ADDITION[cookingFuel] ?? 0;
-
-  return [
-    {
-      activityKey: 'sleep',
-      activity: 'Sleep',
-      period: 'night',
-      hours: DEFAULT_SCHEDULE.sleepHours,
-      environment: indoorEnv,
-    },
-    {
-      activityKey: 'commute',
-      activity: 'Commute',
-      period: 'morning',
-      hours: DEFAULT_SCHEDULE.outdoorCommuteHours,
-      environment: commuteEnv,
-    },
-    {
-      activityKey: 'outdoorActivities',
-      activity: 'Outdoor activities',
-      period: 'daytime',
-      hours: DEFAULT_SCHEDULE.outdoorOtherHours,
-      environment: 'outdoors',
-    },
-    {
-      activityKey: 'workIndoors',
-      activity: 'Work/school (indoors)',
-      period: 'daytime',
-      hours: DEFAULT_SCHEDULE.indoorWorkHours,
-      environment: indoorEnv,
-    },
-    {
-      activityKey: 'cooking',
-      activity: 'Cooking',
-      period: 'evening',
-      hours: COOKING_HOURS,
-      environment: indoorEnv,
-      cookingAddition: cookingPm25,
-    },
-    {
-      activityKey: 'homeOther',
-      activity: 'Home (other)',
-      period: 'evening',
-      hours: DEFAULT_SCHEDULE.indoorHomeHours - COOKING_HOURS,
-      environment: indoorEnv,
-    },
-  ];
-}
-
-/**
- * Build the optimized ("with this plan") 24-hour schedule.
- * Applies N95 mask to commute and outdoor hours, moves 0.5h of outdoor time indoors
- * as its own explicit row, and improves kitchen ventilation during cooking.
- *
- * @param commuteMode - Household primary commute mode
- * @param hasPurifier - Whether household uses an air purifier
- * @param cookingFuel - Household primary cooking fuel
- * @returns Optimized 24h activity segments
- */
-export function buildOptimizedSchedule(
-  commuteMode: CommuteMode,
-  hasPurifier: boolean,
-  cookingFuel: CookingFuel,
-  whatIf?: Partial<WhatIfChoices>,
-): ActivitySegment[] {
-  const effectivePurifier = whatIf?.usePurifierAtHome ?? hasPurifier;
-  const maskType = whatIf?.maskType ?? 'n95';
-  const shiftOutdoors = whatIf?.shiftOutdoorsIndoors ?? true;
-  const ventilateCooking = whatIf?.ventilateCooking ?? true;
-
-  const indoorEnv: EnvironmentType = effectivePurifier ? 'indoorsWithPurifier' : 'indoorsNoPurifier';
-  const commuteEnv = getCommuteEnvironment(commuteMode);
-  const baseCookingPm25 = COOKING_PM25_ADDITION[cookingFuel] ?? 0;
-  const cookingPm25 = ventilateCooking
-    ? baseCookingPm25 * COOKING_VENTILATION_REDUCTION_FACTOR
-    : baseCookingPm25;
-
-  const shiftedOutdoorHours = shiftOutdoors
-    ? Math.max(
-        DEFAULT_SCHEDULE.outdoorOtherHours - OUTDOOR_TIME_REDUCTION_HOURS,
-        MIN_OUTDOOR_OTHER_HOURS,
-      )
-    : DEFAULT_SCHEDULE.outdoorOtherHours;
-  const movedIndoorHours = round2(DEFAULT_SCHEDULE.outdoorOtherHours - shiftedOutdoorHours);
-
-  const segments: ActivitySegment[] = [
-    {
-      activityKey: 'sleep',
-      activity: 'Sleep',
-      period: 'night',
-      hours: DEFAULT_SCHEDULE.sleepHours,
-      environment: indoorEnv,
-    },
-    {
-      activityKey: maskType === 'none' ? 'commute' : 'commuteMasked',
-      activity: maskType === 'none' ? 'Commute' : 'Commute (with mask)',
-      period: 'morning',
-      hours: DEFAULT_SCHEDULE.outdoorCommuteHours,
-      environment: commuteEnv,
-      maskType,
-    },
-    {
-      activityKey: maskType === 'none' ? 'outdoorActivities' : 'outdoorActivitiesMasked',
-      activity: maskType === 'none' ? 'Outdoor activities' : 'Outdoor activities (with mask)',
-      period: 'daytime',
-      hours: shiftedOutdoorHours,
-      environment: 'outdoors',
-      maskType,
-    },
-  ];
-
-  if (movedIndoorHours > 0) {
-    segments.push({
-      activityKey: 'movedIndoors',
-      activity: 'Moved indoors (instead of outdoors)',
-      period: 'daytime',
-      hours: movedIndoorHours,
-      environment: indoorEnv,
-    });
-  }
-
-  segments.push(
-    {
-      activityKey: 'workIndoors',
-      activity: 'Work/school (indoors)',
-      period: 'daytime',
-      hours: DEFAULT_SCHEDULE.indoorWorkHours,
-      environment: indoorEnv,
-    },
-    {
-      activityKey: ventilateCooking ? 'cookingVentilated' : 'cooking',
-      activity: ventilateCooking ? 'Cooking (with exhaust/ventilation)' : 'Cooking',
-      period: 'evening',
-      hours: COOKING_HOURS,
-      environment: indoorEnv,
-      cookingAddition: cookingPm25,
-    },
-    {
-      activityKey: 'homeOther',
-      activity: 'Home (other)',
-      period: 'evening',
-      hours: DEFAULT_SCHEDULE.indoorHomeHours - COOKING_HOURS,
-      environment: indoorEnv,
-    },
-  );
-
-  return segments;
-}
-
-/**
  * Calculate round-trip daily CO2 emissions for a commute mode.
  *
  * @param mode - Transport mode
@@ -495,7 +225,7 @@ export function calculateChoiceSavings(
       calculateSegmentExposure(safePm25, DEFAULT_SCHEDULE.sleepHours, 'indoorsWithPurifier'),
   );
 
-  const co2Saved = ['car', 'auto', 'twoWheeler'].includes(commuteMode)
+  const co2Saved = LOWER_EMISSION_MODES.includes(commuteMode)
     ? calculateCo2Savings(commuteMode, 'metro', commuteDistanceKm)
     : 0;
 
@@ -602,15 +332,6 @@ export function buildTimelineComparison(
 /**
  * Build a complete impact comparison between "your day without changes"
  * and "your day with this plan". All numbers are calculated in code.
- *
- * @param pm25 - Current ambient PM2.5 in µg/m³
- * @param children - Number of children in household
- * @param elderly - Number of elderly members in household
- * @param commuteMode - Current commute mode
- * @param commuteDistanceKm - One-way commute distance in km
- * @param hasPurifier - Whether household has an air purifier
- * @param cookingFuel - Cooking fuel type
- * @returns Complete impact comparison with per-choice savings and timeline
  */
 export function calculateImpactComparison(
   pm25: number,
@@ -630,9 +351,9 @@ export function calculateImpactComparison(
   const withPlan = calculateDailyExposure(pm25, optimizedSegments, 'Your day with this plan');
   const totalSaved = round2(Math.max(0, withoutPlan.totalExposure - withPlan.totalExposure));
 
-  const switchToMetro = whatIf?.switchToMetro ?? ['car', 'auto', 'twoWheeler'].includes(commuteMode);
+  const switchToMetro = whatIf?.switchToMetro ?? LOWER_EMISSION_MODES.includes(commuteMode);
   const co2Saved =
-    switchToMetro && ['car', 'auto', 'twoWheeler'].includes(commuteMode)
+    switchToMetro && LOWER_EMISSION_MODES.includes(commuteMode)
       ? calculateCo2Savings(commuteMode, 'metro', commuteDistanceKm)
       : 0;
 
@@ -653,7 +374,8 @@ export function calculateImpactComparison(
     co2Saved,
     weeklyCo2Saved: co2Saved * COMMUTE_DAYS_PER_WEEK,
     budgetTotal,
-    budgetUsedWithout: budgetTotal > 0 ? Math.round((withoutPlan.totalExposure / budgetTotal) * 100) : 0,
+    budgetUsedWithout:
+      budgetTotal > 0 ? Math.round((withoutPlan.totalExposure / budgetTotal) * 100) : 0,
     budgetUsedWith: budgetTotal > 0 ? Math.round((withPlan.totalExposure / budgetTotal) * 100) : 0,
     choiceSavings,
     timeline,
@@ -666,32 +388,16 @@ export function calculateImpactComparison(
  * @param percentage - Budget used as percentage
  * @returns Status key ('safe' | 'moderate' | 'nearLimit' | 'over')
  */
-export function getBudgetStatusKey(
-  percentage: number,
-): 'safe' | 'moderate' | 'nearLimit' | 'over' {
+export function getBudgetStatusKey(percentage: number): 'safe' | 'moderate' | 'nearLimit' | 'over' {
   if (percentage <= BUDGET_STATUS_THRESHOLDS.safeMax) return 'safe';
   if (percentage <= BUDGET_STATUS_THRESHOLDS.moderateMax) return 'moderate';
   if (percentage <= BUDGET_STATUS_THRESHOLDS.nearLimitMax) return 'nearLimit';
   return 'over';
 }
 
-/** Per-group daily budget comparison for households with vulnerable members. */
-export interface MemberRiskEntry {
-  group: 'adults' | 'children' | 'elderly';
-  budgetTotal: number;
-  budgetUsedPct: number;
-  statusKey: 'safe' | 'moderate' | 'nearLimit' | 'over';
-}
-
 /**
  * Compute individual budget percentages for each member group present in a household.
  * Uses pure WHO-guideline-based group budgets (adults 360, children 252, elderly 270 µg·h/m³).
- *
- * @param totalExposure - Household baseline daily exposure in µg·h/m³
- * @param adults - Number of adults
- * @param children - Number of children
- * @param elderly - Number of elderly members
- * @returns Array of risk entries for each group with count > 0
  */
 export function calculateMemberRiskSplit(
   totalExposure: number,
@@ -699,41 +405,26 @@ export function calculateMemberRiskSplit(
   children: number,
   elderly: number,
 ): MemberRiskEntry[] {
-  const entries: MemberRiskEntry[] = [];
   const safeExposure = Number.isFinite(totalExposure) && totalExposure >= 0 ? totalExposure : 0;
+  const specs: Array<{ group: MemberRiskEntry['group']; count: number; factor: number }> = [
+    { group: 'adults', count: adults, factor: 1 },
+    { group: 'children', count: children, factor: BUDGET_ADJUSTMENTS.childrenFactor },
+    { group: 'elderly', count: elderly, factor: BUDGET_ADJUSTMENTS.elderlyFactor },
+  ];
 
-  if (adults > 0) {
-    const budgetTotal = BASE_DAILY_BUDGET;
-    const budgetUsedPct = Math.round((safeExposure / budgetTotal) * 100);
-    entries.push({
-      group: 'adults',
-      budgetTotal,
-      budgetUsedPct,
-      statusKey: getBudgetStatusKey(budgetUsedPct),
+  return specs
+    .filter((spec) => spec.count > 0)
+    .map((spec) => {
+      const budgetTotal =
+        spec.factor === 1 ? BASE_DAILY_BUDGET : round2(BASE_DAILY_BUDGET * spec.factor);
+      const budgetUsedPct = Math.round((safeExposure / budgetTotal) * 100);
+      return {
+        group: spec.group,
+        budgetTotal,
+        budgetUsedPct,
+        statusKey: getBudgetStatusKey(budgetUsedPct),
+      };
     });
-  }
-  if (children > 0) {
-    const budgetTotal = round2(BASE_DAILY_BUDGET * BUDGET_ADJUSTMENTS.childrenFactor);
-    const budgetUsedPct = Math.round((safeExposure / budgetTotal) * 100);
-    entries.push({
-      group: 'children',
-      budgetTotal,
-      budgetUsedPct,
-      statusKey: getBudgetStatusKey(budgetUsedPct),
-    });
-  }
-  if (elderly > 0) {
-    const budgetTotal = round2(BASE_DAILY_BUDGET * BUDGET_ADJUSTMENTS.elderlyFactor);
-    const budgetUsedPct = Math.round((safeExposure / budgetTotal) * 100);
-    entries.push({
-      group: 'elderly',
-      budgetTotal,
-      budgetUsedPct,
-      statusKey: getBudgetStatusKey(budgetUsedPct),
-    });
-  }
-
-  return entries;
 }
 
 /**

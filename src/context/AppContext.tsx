@@ -1,4 +1,11 @@
-import React, { createContext, useCallback, useContext, useEffect, useReducer, type ReactNode } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useReducer,
+  type ReactNode,
+} from 'react';
 import type { AqiData } from '../lib/aqi';
 import type { CommuteMode, CookingFuel } from '../lib/config';
 import type { Language } from '../lib/i18n';
@@ -97,9 +104,7 @@ function appReducer(state: AppState, action: AppAction): AppState {
       };
     }
     case 'SET_LANGUAGE': {
-      const updatedProfile = state.profile
-        ? { ...state.profile, language: action.language }
-        : null;
+      const updatedProfile = state.profile ? { ...state.profile, language: action.language } : null;
       if (updatedProfile) {
         saveProfileToStorage(updatedProfile);
       }

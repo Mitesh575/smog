@@ -66,9 +66,7 @@ export default function Onboarding() {
   const { setLanguage } = useAppContext();
   const { profile, saveProfile } = useProfile();
   const [step, setStep] = useState(1);
-  const [form, setForm] = useState<OnboardingForm>(() =>
-    profile ? { ...profile } : DEFAULT_FORM,
-  );
+  const [form, setForm] = useState<OnboardingForm>(() => (profile ? { ...profile } : DEFAULT_FORM));
 
   const t = useMemo(() => getTranslations(form.language), [form.language]);
 
@@ -135,7 +133,10 @@ export default function Onboarding() {
   const progressPct = `${(step / TOTAL_STEPS) * 100}%`;
 
   return (
-    <section className="min-h-[70vh] flex flex-col justify-center" aria-label={t.onboarding.welcome}>
+    <section
+      className="min-h-[70vh] flex flex-col justify-center"
+      aria-label={t.onboarding.welcome}
+    >
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium text-gray-700">
@@ -150,7 +151,10 @@ export default function Onboarding() {
           aria-valuemin={1}
           aria-valuemax={TOTAL_STEPS}
         >
-          <div className="bg-blue-700 h-2 rounded-full transition-all" style={{ width: progressPct }} />
+          <div
+            className="bg-blue-700 h-2 rounded-full transition-all"
+            style={{ width: progressPct }}
+          />
         </div>
       </div>
 
@@ -232,7 +236,10 @@ export default function Onboarding() {
               </button>
             ))}
           </div>
-          <label htmlFor="commute-distance" className="block text-sm font-semibold text-gray-800 mb-2">
+          <label
+            htmlFor="commute-distance"
+            className="block text-sm font-semibold text-gray-800 mb-2"
+          >
             {t.onboarding.commuteDistance}
           </label>
           <input

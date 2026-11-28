@@ -14,8 +14,12 @@ describe('dailyPlanSchema', () => {
     daytime: [{ action: 'Stay indoors', why: 'Lower exposure', effort: 'low' as const }],
     evening: [{ action: 'Run purifier', why: 'Clean bedroom air', effort: 'low' as const }],
     indoorHacks: [{ action: 'Wet mop floors', why: 'Traps settled dust', effort: 'low' as const }],
-    sustainableAlternatives: [{ action: 'Use metro', why: 'Lower emissions', effort: 'medium' as const }],
-    kidElderlyPrecautions: [{ action: 'Keep kids indoors', why: 'More vulnerable', effort: 'low' as const }],
+    sustainableAlternatives: [
+      { action: 'Use metro', why: 'Lower emissions', effort: 'medium' as const },
+    ],
+    kidElderlyPrecautions: [
+      { action: 'Keep kids indoors', why: 'More vulnerable', effort: 'low' as const },
+    ],
     impactExplanation: 'Following this plan cuts your exposure safely.',
     disclaimer: 'Not medical advice; see a doctor for symptoms.',
   };
@@ -84,7 +88,9 @@ describe('chatResponseSchema & request schemas', () => {
     expect(planRequestSchema.safeParse(valid).success).toBe(true);
     expect(planRequestSchema.safeParse({ ...valid, city: '   ' }).success).toBe(false);
     expect(planRequestSchema.safeParse({ ...valid, aqi: -1 }).success).toBe(false);
-    expect(planRequestSchema.safeParse({ ...valid, commuteMode: 'helicopter' }).success).toBe(false);
+    expect(planRequestSchema.safeParse({ ...valid, commuteMode: 'helicopter' }).success).toBe(
+      false,
+    );
     expect(planRequestSchema.safeParse({ ...valid, language: 'fr' }).success).toBe(false);
   });
 

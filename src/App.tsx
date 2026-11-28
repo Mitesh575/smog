@@ -1,6 +1,7 @@
 import React, { Suspense, useMemo } from 'react';
 import { useAppContext, type ViewName } from './context/AppContext';
 import { getTranslations, type Language } from './lib/i18n';
+import ErrorBoundary from './components/ErrorBoundary';
 
 const Onboarding = React.lazy(() => import('./components/Onboarding'));
 const Dashboard = React.lazy(() => import('./components/Dashboard'));
@@ -114,9 +115,11 @@ export default function App() {
         </header>
 
         <main id="main-content" className="flex-1 max-w-xl mx-auto w-full px-4 py-6">
-          <Suspense fallback={<LoadingFallback label={t.common.loading} />}>
-            {renderView()}
-          </Suspense>
+          <ErrorBoundary key={state.currentView} fallbackTitle={t.common.error}>
+            <Suspense fallback={<LoadingFallback label={t.common.loading} />}>
+              {renderView()}
+            </Suspense>
+          </ErrorBoundary>
         </main>
 
         {showNav && (

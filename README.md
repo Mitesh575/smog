@@ -64,6 +64,7 @@ smog-budget/
 │   │   ├── ImpactView.tsx          # Per-choice savings, What-If toggles, timeline, assumptions
 │   │   ├── ImpactCards.tsx         # Extracted ImpactView cards (stat tiles, toggle buttons, breakdown, table)
 │   │   ├── CommunityCard.tsx       # One-tap share/copy & downloadable PNG neighborhood card
+│   │   ├── ErrorBoundary.tsx       # Accessible React error boundary with one-tap view recovery
 │   │   └── Chat.tsx                # Follow-up Q&A grounded in live AQI, budget & household
 │   ├── context/
 │   │   └── AppContext.tsx          # Global state, validated localStorage, <html lang> sync
@@ -76,6 +77,8 @@ smog-budget/
 │       ├── config.ts               # Single source of truth for all constants & approximations
 │       ├── aqi.ts                  # Open-Meteo Air Quality & Geocoding clients + 15-min cache
 │       ├── impact.ts               # Pure functions for budget, exposure, risk split, CO2, timeline
+│       ├── impactSchedules.ts      # Baseline & What-If optimized 24h schedule builders
+│       ├── impactTypes.ts          # Shared exposure & savings types and What-If defaults
 │       ├── schema.ts               # Zod schemas for Gemini JSON, API payloads & localStorage
 │       ├── gemini.ts               # Client calls to /api/plan & /api/chat + 30-min cache
 │       ├── i18n.ts                 # Localization helpers & localized assumption formatter
@@ -86,7 +89,8 @@ smog-budget/
 │   ├── index.ts                 # Express proxy: helmet CSP, CORS, rate limit, Zod validation & Gemini calls
 │   ├── prompts.ts               # Safe prompt builders & <<<USER_DATA>>> control-character sanitization
 │   └── fallbacks.ts             # Localized EN/HI/TA static fallback plans & chat replies
-├── vercel.json                  # Vite SPA rewrites + /api/* routing configuration
+├── .github/workflows/ci.yml     # Automated lint, Prettier check, build, test coverage & audit CI
+├── vercel.json                  # Vite SPA rewrites, security headers & /api/* routing configuration
 └── tests/
     ├── lib/                     # Pure math, schema, AQI & Gemini client tests
     ├── components/              # Onboarding, Dashboard, PlanView, ImpactView, Community, Chat
@@ -157,16 +161,16 @@ All assumptions are surfaced with human-readable labels (English, Hindi, and Tam
 
 ### Automated Tests & Coverage
 All tests run with `npm run test:coverage`:
-- **Test Suites:** 11 passed (63 tests total) covering:
+- **Test Suites:** 11 passed (64 tests total) covering:
   - Impact math, localized assumption formatting (`en`/`hi`/`ta`), & edge cases (`PM2.5 = 0`, negative values, masks on commute & outdoors vs indoors, open vs car commute factors, Member Risk Split, CO₂ daily/weekly savings, optional HEPA scenario, `WhatIfChoices`, budget tiers)
   - Zod schema validation for valid and malformed Gemini outputs, API payloads, and `localStorage` profiles
   - Mocked `fetch` tests for Open-Meteo AQI/Geocoding, 24h hourly forecast windows, and `/api/plan` + `/api/chat` caching & error handling
   - Custom hook tests (`useAqi`, `usePlan`, `useChat`) including budget-grounded chat payloads
   - Express server integration tests via `supertest` (400 validation, 1-retry + EN/HI/TA fallback, no-houseplants & empty-precautions rules, delimiter sanitization, 429 rate limiting)
   - React Testing Library component flows (`Onboarding` + quick cities + Tamil, `Dashboard` states + 24h SVG chart + `AirClarityVisual` + `CityMapCard` + Member Risk Split, `PlanView`, `ImpactView` + interactive What-If toggles, `CommunityCard` + PNG export button, `Chat`)
-  - `jest-axe` WCAG 2.1 AA accessibility checks
-- **Measured V8 Coverage:** `97.16%` statements / lines, `81.86%` branches, `88.57%` functions (`src/lib/` at `98.62%`, `src/lib/locales/` at `100%`, `src/components/` at `96.98%`, `src/hooks/` at `83.33%`).
-- **Lint & Build:** `npm run lint` (0 errors, 0 warnings) and `npm run build` (`tsc --noEmit`, `tsc -p tsconfig.server.json --noEmit`, `vite build`) pass cleanly.
+  - `jest-axe` WCAG 2.1 AA accessibility checks & `<ErrorBoundary>` recovery
+- **Measured V8 Coverage:** `97.14%` statements / lines, `81.86%` branches, `88.99%` functions (`src/lib/` at `98.61%`, `src/lib/locales/` at `100%`, `src/components/` at `96.9%`, `src/hooks/` at `83.4%`).
+- **Lint, Format & Build:** `npm run lint` (0 errors, 0 warnings), `npx prettier --check`, and `npm run build` (`tsc --noEmit`, `tsc -p tsconfig.server.json --noEmit`, `vite build`) pass cleanly.
 
 ### `npm audit` Summary
 - **Production runtime (`npm audit --omit=dev`):** **0 vulnerabilities** (`zod` upgraded to `^4.6.7`).

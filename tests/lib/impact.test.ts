@@ -171,7 +171,12 @@ describe('calculateChoiceSavings & calculateImpactComparison', () => {
     expect(result.co2Saved).toBe(2600);
     expect(result.weeklyCo2Saved).toBe(2600 * COMMUTE_DAYS_PER_WEEK);
     expect(result.timeline).toHaveLength(4);
-    expect(result.timeline.map((t) => t.period)).toEqual(['morning', 'daytime', 'evening', 'night']);
+    expect(result.timeline.map((t) => t.period)).toEqual([
+      'morning',
+      'daytime',
+      'evening',
+      'night',
+    ]);
   });
 
   it('supports WhatIfChoices overrides for mask, purifier, and metro switch', () => {

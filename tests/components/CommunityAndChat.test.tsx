@@ -114,9 +114,7 @@ describe('CommunityCard & Chat', () => {
     render(<CommunityCard />);
     await user.click(screen.getByRole('button', { name: /Download PNG Card/i }));
 
-    await waitFor(() =>
-      expect(screen.getByText(/PNG card downloaded!/i)).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText(/PNG card downloaded!/i)).toBeInTheDocument());
     expect(fillRectMock).toHaveBeenCalled();
     expect(fillTextMock).toHaveBeenCalled();
     expect(clickMock).toHaveBeenCalledTimes(1);

@@ -61,12 +61,7 @@ describe('fetchAqiData', () => {
         Promise.resolve({
           current: { us_aqi: 150, pm2_5: 55, time: '2026-11-27T10:00' },
           hourly: {
-            time: [
-              '2026-11-27T07:00',
-              '2026-11-27T08:00',
-              '2026-11-27T14:00',
-              '2026-11-27T15:00',
-            ],
+            time: ['2026-11-27T07:00', '2026-11-27T08:00', '2026-11-27T14:00', '2026-11-27T15:00'],
             us_aqi: [210, 200, 80, 76],
             pm2_5: [130, 120, 26, 24],
           },
@@ -75,9 +70,9 @@ describe('fetchAqiData', () => {
 
     const data = await fetchAqiData(13.08, 80.27);
     expect(data.forecast?.bestWindow.avgAqi).toBe(78);
-    expect(formatHourRange(data.forecast!.bestWindow.startTime, data.forecast!.bestWindow.endTime)).toBe(
-      '14:00 – 16:00',
-    );
+    expect(
+      formatHourRange(data.forecast!.bestWindow.startTime, data.forecast!.bestWindow.endTime),
+    ).toBe('14:00 – 16:00');
     expect(data.forecast?.peakWindow.avgAqi).toBe(205);
   });
 

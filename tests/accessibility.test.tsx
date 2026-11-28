@@ -9,6 +9,7 @@ import ImpactView from '../src/components/ImpactView';
 import AirClarityVisual from '../src/components/AirClarityVisual';
 import AqiGuideCard from '../src/components/AqiGuideCard';
 import CityMapCard from '../src/components/CityMapCard';
+import ErrorBoundary from '../src/components/ErrorBoundary';
 import { getTranslations } from '../src/lib/i18n';
 import { calculateImpactComparison } from '../src/lib/impact';
 
@@ -100,5 +101,22 @@ describe('Accessibility (WCAG 2.1 AA via jest-axe)', () => {
     );
     const results = await axe(container, { iframes: false });
     expect(results).toHaveNoViolations();
+  });
+
+  it('ErrorBoundary renders accessible fallback when a child throws', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const Broken = () => {
+      throw new Error('Test render boom');
+    };
+    const { container, getByRole } = render(
+      <ErrorBoundary fallbackTitle="Recoverable error" fallbackActionLabel="Retry">
+        <Broken />
+      </ErrorBoundary>,
+    );
+    expect(getByRole('alert')).toHaveTextContent('Recoverable error');
+    expect(getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+    spy.mockRestore();
   });
 });

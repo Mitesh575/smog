@@ -18,11 +18,7 @@ import {
   RATE_LIMIT_WINDOW_MIN,
 } from '../src/lib/config.js';
 import { CHAT_FALLBACKS, FALLBACK_PLANS } from './fallbacks.js';
-import {
-  buildChatSystemPrompt,
-  buildPlanSystemPrompt,
-  sanitizeUserField,
-} from './prompts.js';
+import { buildChatSystemPrompt, buildPlanSystemPrompt, sanitizeUserField } from './prompts.js';
 
 export { FALLBACK_PLANS };
 
@@ -124,7 +120,7 @@ export function createApp(options: ServerOptions = {}): Express {
         directives: {
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'"],
-          styleSrc: ["'self'", "'unsafe-inline'"],
+          styleSrc: ["'self'"],
           imgSrc: ["'self'", 'data:'],
           connectSrc: [
             "'self'",

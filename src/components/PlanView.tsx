@@ -99,7 +99,12 @@ const PlanView = React.memo(function PlanView() {
     const byId = new Map((impact?.choiceSavings ?? []).map((c) => [c.id, c]));
 
     return [
-      { key: 'morning', title: t.plan.morning, items: plan.morning, directImpact: byId.get('n95-mask') },
+      {
+        key: 'morning',
+        title: t.plan.morning,
+        items: plan.morning,
+        directImpact: byId.get('n95-mask'),
+      },
       {
         key: 'daytime',
         title: t.plan.daytime,

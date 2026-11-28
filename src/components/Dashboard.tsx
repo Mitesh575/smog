@@ -111,10 +111,7 @@ const Dashboard = React.memo(function Dashboard() {
     );
   }, [state.profile, baselineImpact]);
 
-  const budgetStatusText = useMemo(
-    () => getLocalizedBudgetStatus(budgetUsed, t),
-    [budgetUsed, t],
-  );
+  const budgetStatusText = useMemo(() => getLocalizedBudgetStatus(budgetUsed, t), [budgetUsed, t]);
 
   const citySwitcherCard =
     isChangingCity && state.profile ? (

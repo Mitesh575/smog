@@ -23,10 +23,7 @@ const HourlyForecastChart = React.memo(function HourlyForecastChart({
   peakStartTime,
 }: HourlyForecastChartProps) {
   const points = useMemo(() => hourly.slice(0, 24), [hourly]);
-  const maxAqi = useMemo(
-    () => Math.max(100, ...points.map((p) => p.usAqi)),
-    [points],
-  );
+  const maxAqi = useMemo(() => Math.max(100, ...points.map((p) => p.usAqi)), [points]);
 
   if (points.length < 2) return null;
 
@@ -39,12 +36,7 @@ const HourlyForecastChart = React.memo(function HourlyForecastChart({
   return (
     <div className="mt-3">
       <p className="text-xs font-semibold text-gray-800 mb-1.5">{title}</p>
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="w-full h-28"
-        role="img"
-        aria-label={title}
-      >
+      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-28" role="img" aria-label={title}>
         <title>{title}</title>
         {points.map((pt, idx) => {
           const barHeight = Math.max(6, Math.round((pt.usAqi / maxAqi) * (chartBottom - 10)));
@@ -69,13 +61,7 @@ const HourlyForecastChart = React.memo(function HourlyForecastChart({
                 <title>{`${extractHour(pt.time)}:00 — US AQI ${Math.round(pt.usAqi)} (${cat.label})`}</title>
               </rect>
               {idx % 6 === 0 && (
-                <text
-                  x={x + barWidth / 2}
-                  y={95}
-                  textAnchor="middle"
-                  fontSize="9"
-                  fill="#374151"
-                >
+                <text x={x + barWidth / 2} y={95} textAnchor="middle" fontSize="9" fill="#374151">
                   {extractHour(pt.time)}h
                 </text>
               )}

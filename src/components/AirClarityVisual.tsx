@@ -89,14 +89,7 @@ const AirClarityVisual = React.memo(function AirClarityVisual({
             <rect width="165" height="95" fill={accentColor} opacity={outdoorHaze * 0.45} />
             <rect width="165" height="95" fill="#78716c" opacity={outdoorHaze * 0.35} />
             {outdoorParticles.map((p, idx) => (
-              <circle
-                key={idx}
-                cx={p.x}
-                cy={p.y}
-                r={p.r}
-                fill="#1e293b"
-                opacity={0.55}
-              />
+              <circle key={idx} cx={p.x} cy={p.y} r={p.r} fill="#1e293b" opacity={0.55} />
             ))}
           </svg>
           <div className="px-3 py-2 bg-white flex items-center justify-between text-xs">
@@ -121,14 +114,7 @@ const AirClarityVisual = React.memo(function AirClarityVisual({
             <rect x="132" y="50" width="22" height="45" fill="#0369a1" />
             <rect width="165" height="95" fill="#94a3b8" opacity={protectedHaze} />
             {protectedParticles.map((p, idx) => (
-              <circle
-                key={idx}
-                cx={p.x}
-                cy={p.y}
-                r={p.r * 0.75}
-                fill="#0f172a"
-                opacity={0.25}
-              />
+              <circle key={idx} cx={p.x} cy={p.y} r={p.r * 0.75} fill="#0f172a" opacity={0.25} />
             ))}
           </svg>
           <div className="px-3 py-2 bg-white flex items-center justify-between text-xs">

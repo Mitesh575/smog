@@ -59,10 +59,11 @@ export function useChat() {
           ? ` Cleanest window: ${formatHourRange(state.aqiData.forecast.bestWindow.startTime, state.aqiData.forecast.bestWindow.endTime)} (avg AQI ${state.aqiData.forecast.bestWindow.avgAqi}).`
           : '';
 
-        const householdSummary = `${state.profile.adults} adults, ${state.profile.children} children, ${state.profile.elderly} elderly. Budget: ${budget} µg·h/m³. Commute: ${state.profile.commuteMode} (${state.profile.commuteDistanceKm} km). Purifier: ${state.profile.hasPurifier ? 'yes' : 'no'}. Cooking: ${state.profile.cookingFuel}.${impactPart}${forecastPart}`.slice(
-          0,
-          500,
-        );
+        const householdSummary =
+          `${state.profile.adults} adults, ${state.profile.children} children, ${state.profile.elderly} elderly. Budget: ${budget} µg·h/m³. Commute: ${state.profile.commuteMode} (${state.profile.commuteDistanceKm} km). Purifier: ${state.profile.hasPurifier ? 'yes' : 'no'}. Cooking: ${state.profile.cookingFuel}.${impactPart}${forecastPart}`.slice(
+            0,
+            500,
+          );
 
         const response = await sendChatMessage(
           {
