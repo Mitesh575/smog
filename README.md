@@ -1,6 +1,10 @@
 # Smog Budget
 
-**Smog Budget** is a GenAI-powered web assistant that helps families and communities navigate severe winter smog and urban air pollution. Each household receives a daily PM2.5 exposure budget, sees how daily choices (commute mode, N95 mask, outdoor timing, air purifier, cooking fuel, and ventilation) spend or save budget, and gets a personalized action plan comparing **"your day without changes"** vs **"your day with this plan"**.
+**Smog Budget** is a GenAI-powered, multilingual (**English, हिन्दी, தமிழ்**) web assistant that helps families and communities navigate severe winter smog and urban air pollution. Each household receives a personalized daily PM2.5 exposure budget (`µg·h/m³`), sees how daily choices (commute mode, N95 mask, outdoor timing, air purifier, cooking fuel, and kitchen ventilation) spend or save budget, and gets a Zod-validated Gemini action plan comparing **"your day without changes"** vs **"your day with this plan"**.
+
+- **Live App:** https://smog-budget.vercel.app
+- **Demo Video:** [Watch Project Walkthrough](https://drive.google.com/file/d/1BDuKN5IPpdP7XR3ME9pLhgpmA_xvZUvc/view?usp=sharing)
+- **Built For:** Google Virtual: Prompt War Challenge
 
 > **Medical Disclaimer:** This is not medical advice; see a doctor for symptoms such as difficulty breathing, chest pain, or persistent cough.
 
@@ -73,8 +77,11 @@ smog-budget/
 │       ├── schema.ts               # Zod schemas for Gemini JSON, API payloads & localStorage
 │       ├── gemini.ts               # Client calls to /api/plan & /api/chat + 30-min cache
 │       └── i18n.ts                 # Full English (en), Hindi (hi) & Tamil (ta) UI translations
+├── api/
+│   └── [...route].ts            # Vercel serverless adapter wrapping the Express app
 ├── server/
 │   └── index.ts                 # Express proxy: helmet CSP, CORS, rate limit, Zod, retry + fallback
+├── vercel.json                  # Vite SPA rewrites + /api/* routing configuration
 └── tests/
     ├── lib/                     # Pure math, schema, AQI & Gemini client tests
     ├── components/              # Onboarding, Dashboard, PlanView, ImpactView, Community, Chat
@@ -123,7 +130,7 @@ Defined in `calculateDailyBudget` ([`src/lib/impact.ts`](src/lib/impact.ts)) usi
 - **Optional HEPA Purifier Scenario:** Households without an air purifier see the HEPA purifier listed as an optional scenario with its potential sleep-hours saving (never `0`).
 - **Moved Indoors Row:** The `0.5h` shifted from outdoors to indoors is shown as its own explicit timeline/breakdown row rather than merged into other indoor hours.
 
-All assumptions are surfaced with human-readable labels (English and Hindi) inside the **Assumptions** expander in `ImpactView` and on recommendation badges in `PlanView`. Gemini **never invents numbers**—it only explains the code-computed figures in plain language, never recommends houseplants, and returns empty `kidElderlyPrecautions` when no children or elderly are in the household.
+All assumptions are surfaced with human-readable labels (English, Hindi, and Tamil) inside the **Assumptions** expander in `ImpactView` and on recommendation badges in `PlanView`. Gemini **never invents numbers**—it only explains the code-computed figures in plain language, never recommends houseplants, and returns empty `kidElderlyPrecautions` when no children or elderly are in the household.
 
 ---
 
@@ -131,12 +138,12 @@ All assumptions are surfaced with human-readable labels (English and Hindi) insi
 
 | Brief Requirement | Implementing Feature | Primary Files |
 | --- | --- | --- |
-| **Location-tailored** | Debounced Open-Meteo city autocomplete, 1-tap quick cities, live `us_aqi`, `pm2_5`, 24h SVG chart & cleanest/peak windows (`15-min` cache) | `src/lib/aqi.ts`, `src/components/Onboarding.tsx`, `src/components/Dashboard.tsx`, `src/components/HourlyForecastChart.tsx` |
-| **Lifestyle-tailored** | 5-tap onboarding (city, adults/kids/elderly, commute mode & distance, purifier, cooking fuel, EN/HI/TA) + Member Risk Split | `src/components/Onboarding.tsx`, `src/components/Dashboard.tsx`, `src/context/AppContext.tsx` |
+| **Location-tailored** | Global Open-Meteo city autocomplete, 1-tap presets, inline Dashboard **Change city**, live `us_aqi` / `pm2_5`, OpenStreetMap pin, 24h SVG chart & cleanest/peak windows (`15-min` cache) | `src/lib/aqi.ts`, `src/components/CityPicker.tsx`, `src/components/CityMapCard.tsx`, `src/components/Dashboard.tsx`, `src/components/HourlyForecastChart.tsx` |
+| **Lifestyle-tailored** | 5-tap onboarding (city, adults/kids/elderly, commute mode & distance, purifier, cooking fuel, EN/HI/TA) + Member Risk Split + beginner AQI/PM2.5 guide | `src/components/Onboarding.tsx`, `src/components/Dashboard.tsx`, `src/components/AqiGuideCard.tsx`, `src/context/AppContext.tsx` |
 | **Low-emission routines** | Morning/daytime/evening schedule shifts & commute alternatives with code-computed CO₂ savings | `src/lib/impact.ts`, `src/components/PlanView.tsx`, `server/index.ts` |
-| **Indoor air hacks** | Low-cost-first indoor hacks (damp mopping, door seals, kitchen exhaust) + purifier/ventilation math | `src/components/PlanView.tsx`, `server/index.ts`, `src/lib/impact.ts` |
+| **Indoor air hacks** | Low-cost-first indoor hacks (damp mopping, door seals, kitchen exhaust) + purifier/ventilation math + SVG Air Clarity haze visual | `src/components/PlanView.tsx`, `src/components/AirClarityVisual.tsx`, `server/index.ts`, `src/lib/impact.ts` |
 | **Sustainable alternatives** | Metro/bus/walk/cycle and electric cooking alternatives with CO₂ and PM2.5 comparisons | `src/lib/config.ts`, `src/lib/impact.ts`, `src/components/PlanView.tsx` |
-| **Direct impact explanation** | Per-choice savings, interactive What-If toggles, 4-period with/without-plan timeline, assumptions expander, plain-language AI summary | `src/lib/impact.ts`, `src/components/ImpactView.tsx`, `src/components/PlanView.tsx` |
+| **Direct impact explanation** | Per-choice savings, interactive What-If toggles, 4-period with/without-plan timeline, assumptions expander, plain-language AI summary, shareable PNG card & grounded Q&A Chat | `src/lib/impact.ts`, `src/components/ImpactView.tsx`, `src/components/CommunityCard.tsx`, `src/components/Chat.tsx` |
 | **Safe fallbacks & disclaimers** | 1-retry Gemini validation + EN/HI/TA static fallback plans + medical disclaimer in UI & responses | `server/index.ts`, `src/lib/schema.ts`, `src/App.tsx` |
 
 ---
@@ -159,6 +166,15 @@ All tests run with `npm run test:coverage`:
 ### `npm audit` Summary
 - **Production runtime (`npm audit --omit=dev`):** **0 vulnerabilities** (`zod` upgraded to `^4.6.7`).
 - **Dev/test tooling (`npm audit`):** Reports **10 vulnerabilities (6 moderate, 1 high, 3 critical)** inside development-only packages (`vitest`, `@vitest/coverage-v8`, `vite`, `esbuild`, `glob`, `minimatch`), which are not shipped in the production runtime bundle.
+
+---
+
+## Deploying to Vercel
+
+[`vercel.json`](./vercel.json) and [`api/[...route].ts`](./api/%5B...route%5D.ts) serve both the Vite SPA and Express `/api/*` endpoints from a single Vercel deployment:
+1. Configure `GEMINI_API_KEY` (and optional `GEMINI_MODEL=gemini-2.5-flash`) under **Project Settings -> Environment Variables**.
+2. Set **Deployment Protection -> Vercel Authentication** to **Disabled** for public access.
+3. Deploy with `vercel deploy --prod`.
 
 ---
 

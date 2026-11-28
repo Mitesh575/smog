@@ -8,3 +8,6 @@ coverage
 .vercel
 .env*
 !.env.example
+look/
+take/
+kit/
